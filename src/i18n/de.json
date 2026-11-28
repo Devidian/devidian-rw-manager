@@ -411,5 +411,20 @@
   "minPlayers": "Min. Spieler",
   "statisticsSampleCount": "Stichproben",
   "uniquePlayers": "Eindeutige Spieler",
-  "configRequiresAuth": "Anmeldung erforderlich"
+  "configRequiresAuth": "Anmeldung erforderlich",
+  "eventsTitle": "Ereignisse",
+  "eventsNavigation": "Ereignisquellen",
+  "eventsAll": "Alle Ereignisse",
+  "eventsEmpty": "Es werden nur Live-Ereignisse angezeigt. Warte auf neue Ereignisse.",
+  "eventsPlayer": "Spieler",
+  "eventsMessage": "Ereignis",
+  "eventsCode": "Code",
+  "eventsTime": "Zeit",
+  "eventsChannel": "Kanal",
+  "eventsStatus": {
+    "connecting": "Verbinde",
+    "connected": "Verbunden",
+    "disconnected": "Getrennt"
+  },
+  "eventsSessionCount": "{{count}} Ereignisse in dieser Sitzung empfangen"
 }

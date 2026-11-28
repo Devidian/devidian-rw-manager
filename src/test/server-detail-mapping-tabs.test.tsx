@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DbPlayer, ServerWithStatus } from '@/types/server';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { configureEventsSession, dispatchEventsMessage } from '@/lib/eventsLive';
 
 const state = vi.hoisted(() => ({
   mapAvailable: true,
@@ -140,7 +141,7 @@ describe('server detail mapping tabs', () => {
 
   it('uses the public count and shows public names for an online server without a Tools export', async () => {
     const target = { ...server(), publicPlayerCount: 2, onlinePlayers: [] };
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ names: ['One', 'Two'], count: 2 }));
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({ names: ['One', 'Two'], count: 2 }));
     try {
       render(<ServerDetail server={target} onRefresh={vi.fn()} />);
       const tab = screen.getByRole('tab', { name: /^players/ });
@@ -164,7 +165,7 @@ describe('server detail mapping tabs', () => {
   it('adds a public name-only row beside a consented export on the same server', async () => {
     const target = server();
     target.queryData = { ...target.queryData!, playercount: 2 };
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
       Response.json({ names: ['Online Steam', 'Declined Player'] }),
     );
     try {
@@ -280,6 +281,18 @@ describe('server detail mapping tabs', () => {
     fireEvent.mouseDown(screen.getByRole('tab', { name: 'overview' }), { button: 0, ctrlKey: false });
 
     expect(state.fetchPlayers).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns to overview when live event access is lost', () => {
+    configureEventsSession('https://manager.example', 'steam-admin', 'token');
+    act(() => dispatchEventsMessage({ type: 'events.capability', schemaVersion: 1, serverId: 'server-1', available: true }));
+    render(<ServerDetail server={server()} onRefresh={vi.fn()} />);
+    fireEvent.mouseDown(screen.getByRole('tab', { name: /eventsTitle/ }), { button: 0, ctrlKey: false });
+    expect(screen.getByText('eventsEmpty')).toBeInTheDocument();
+    act(() => dispatchEventsMessage({ type: 'events.capability', schemaVersion: 1, serverId: 'server-1', available: false, revoked: true }));
+    expect(screen.queryByRole('tab', { name: /eventsTitle/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'overview' })).toHaveAttribute('data-state', 'active');
+    configureEventsSession();
   });
 
   it('omits UID columns and database players for guests', () => {

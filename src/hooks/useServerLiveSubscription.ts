@@ -1,3 +1,4 @@
+import { bindEventsSocket, dispatchEventsMessage, unbindEventsSocket } from '@/lib/eventsLive';
 import { useEffect, useRef, useState } from 'react';
 import { TOKEN_KEY } from '@/lib/authApi';
 import {
@@ -18,6 +19,7 @@ export function useServerLiveSubscription(
   serverIds: string[],
   onSnapshot: (message: ServerStatusSnapshotMessage) => void,
   onChanged: (message: ServerStatusChangedMessage) => void,
+  sessionKey?: string,
 ): ServerLiveConnectionState {
   const callbacksRef = useRef({ onSnapshot, onChanged });
   const idsRef = useRef(serverIds);
@@ -49,13 +51,17 @@ export function useServerLiveSubscription(
       setState('connecting');
       const socket = new WebSocket(getServerLiveWebSocketUrl(backendUrl));
       socketRef.current = socket;
-      socket.addEventListener('open', () => socket.send(JSON.stringify({
-        type: 'server.status.subscribe',
-        schemaVersion: 1,
-        serverIds: idsRef.current,
-        token: localStorage.getItem(TOKEN_KEY) ?? undefined,
-      })));
+      socket.addEventListener('open', () => {
+        if (!active || socketRef.current !== socket) return;
+        socket.send(JSON.stringify({
+          type: 'server.status.subscribe',
+          schemaVersion: 1,
+          serverIds: idsRef.current,
+          token: localStorage.getItem(TOKEN_KEY) ?? undefined,
+        }));
+      });
       socket.addEventListener('message', (event) => {
+        if (!active || socketRef.current !== socket) return;
         let value: unknown;
         try { value = JSON.parse(String(event.data)); } catch { return; }
         const subscribed = parseServerLiveSubscribedMessage(value);
@@ -63,6 +69,7 @@ export function useServerLiveSubscription(
           subscribedRef.current = true;
           reconnectDelay = INITIAL_RECONNECT_MS;
           setState('subscribed');
+          bindEventsSocket(socket);
           if (!sameIds(subscribed.serverIds, idsRef.current)) {
             socket.send(JSON.stringify({
               type: 'server.status.set-servers', schemaVersion: 1, serverIds: idsRef.current,
@@ -70,6 +77,7 @@ export function useServerLiveSubscription(
           }
           return;
         }
+        dispatchEventsMessage(value);
         const selectedIds = new Set(idsRef.current);
         const snapshot = parseServerStatusSnapshotMessage(value, selectedIds);
         if (snapshot) callbacksRef.current.onSnapshot(snapshot);
@@ -77,8 +85,10 @@ export function useServerLiveSubscription(
         if (changed) callbacksRef.current.onChanged(changed);
       });
       socket.addEventListener('close', (event) => {
-        if (socketRef.current === socket) socketRef.current = undefined;
+        if (socketRef.current !== socket) return;
+        socketRef.current = undefined;
         subscribedRef.current = false;
+        unbindEventsSocket(socket);
         if (!active) return;
         setState('disconnected');
         if (event.code === 1008 || event.code === 1003) return;
@@ -92,10 +102,13 @@ export function useServerLiveSubscription(
       active = false;
       subscribedRef.current = false;
       if (reconnectTimer !== undefined) window.clearTimeout(reconnectTimer);
-      socketRef.current?.close(1000, 'server_status_unmounted');
+      if (socketRef.current) {
+        unbindEventsSocket(socketRef.current);
+        socketRef.current.close(1000, 'server_status_unmounted');
+      }
       socketRef.current = undefined;
     };
-  }, [backendUrl]);
+  }, [backendUrl, sessionKey]);
   return state;
 }
 

@@ -96,6 +96,7 @@ export default function Index() {
             <ServerCard
               key={server.id}
               server={server}
+              showEvents
               onRefresh={() => refreshOne(server.id)}
             />
           ))}

@@ -411,5 +411,20 @@
   "minPlayers": "Min players",
   "statisticsSampleCount": "Samples",
   "uniquePlayers": "Unique players",
-  "configRequiresAuth": "Authentication required"
+  "configRequiresAuth": "Authentication required",
+  "eventsTitle": "Events",
+  "eventsNavigation": "Event sources",
+  "eventsAll": "All events",
+  "eventsEmpty": "Only live events are available. Waiting for new events.",
+  "eventsPlayer": "Player",
+  "eventsMessage": "Event",
+  "eventsCode": "Code",
+  "eventsTime": "Time",
+  "eventsChannel": "Channel",
+  "eventsStatus": {
+    "connecting": "Connecting",
+    "connected": "Connected",
+    "disconnected": "Disconnected"
+  },
+  "eventsSessionCount": "{{count}} events received this session"
 }

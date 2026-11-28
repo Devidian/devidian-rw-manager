@@ -1,10 +1,12 @@
+import { EventsTab } from '@/components/EventsTab';
+import { useServerEvents } from '@/lib/eventsLive';
 import { getServerPlayerCount } from '@/lib/serverDisplay';
 import { unexportedOnlineNames, type ListedOnlinePlayer } from '@/lib/onlinePlayers';
 import { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ServerWithStatus, DbPlayer, ServerConfig, ServerStatisticsBucket } from '@/types/server';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Badge } from '@/components/ui/badge';
+import { Badge, badgeVariants } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,7 +21,7 @@ import {
   Search, Loader2, WifiOff, HardDrive, Globe, Shield,
   Clock, Monitor, Sword, Heart, Star, ExternalLink, Settings, Pencil,
   ArrowUp, ArrowDown,
-  Map as MapIcon, Plug, BarChart3, Drumstick, Droplets, Store,
+  Map as MapIcon, Plug, BarChart3, Drumstick, Droplets, Store, ScrollText,
 } from 'lucide-react';
 import { useDatabasePlayers } from '@/hooks/useDatabasePlayers';
 import { PlayerNameLink } from '@/components/PlayerNameLink';
@@ -760,12 +762,15 @@ export function ServerDetail({ server, onRefresh }: ServerDetailProps) {
   const { updateServer, setServerBlocked } = useServerContext();
   const { mode, fixedBackendUrl, backendUrl } = useStorageMode();
   const { isAdmin, isAuthenticated, isSuperAdmin, user } = useAuth();
+  const managerApiUrl = fixedBackendUrl ?? backendUrl ?? undefined;
   const [activeTab, setActiveTab] = useState('overview');
+  const eventState = useServerEvents(server?.id ?? '');
+  const eventsAvailable = isAuthenticated && eventState.available;
+  const selectedTab = activeTab === 'events' && !eventsAvailable ? 'overview' : activeTab;
   const [blockedPending, setBlockedPending] = useState(false);
   const canEdit = false;
   const showPublicFlag = mode === 'fixed' || mode === 'backend';
   const [editOpen, setEditOpen] = useState(false);
-  const managerApiUrl = fixedBackendUrl ?? backendUrl ?? undefined;
   const adminMapping = useAdminMapping(managerApiUrl, server?.id);
   const databasePlayers = useDatabasePlayers();
   const fetchDatabasePlayers = databasePlayers.fetchPlayers;
@@ -934,7 +939,7 @@ export function ServerDetail({ server, onRefresh }: ServerDetailProps) {
         ))}
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
+      <Tabs value={selectedTab} onValueChange={setActiveTab}>
         <TabsList className="bg-muted/30 border border-border">
           <TabsTrigger value="overview" className="gap-2 data-[state=active]:bg-muted">
             <Globe className="h-4 w-4" />
@@ -967,6 +972,18 @@ export function ServerDetail({ server, onRefresh }: ServerDetailProps) {
             <TabsTrigger value="plugins" className="gap-2 data-[state=active]:bg-muted">
               <Plug className="h-4 w-4" />
               {t('plugins')}
+            </TabsTrigger>
+          )}
+          {isAuthenticated && eventsAvailable && (
+            <TabsTrigger value="events" className="gap-2 data-[state=active]:bg-muted">
+              <ScrollText className="h-4 w-4" aria-hidden="true" />
+              {t('eventsTitle')}
+              <span
+                className={badgeVariants({ variant: 'secondary', className: 'h-5 px-1.5 text-xs tabular-nums' })}
+                aria-label={t('eventsSessionCount', { count: eventState.count })}
+              >
+                {eventState.count}
+              </span>
             </TabsTrigger>
           )}
           {canViewConfig && (
@@ -1067,6 +1084,9 @@ export function ServerDetail({ server, onRefresh }: ServerDetailProps) {
           </TabsContent>
         )}
 
+        {isAuthenticated && eventsAvailable && activeTab === 'events' && managerApiUrl && (
+          <TabsContent value="events" className="mt-4"><EventsTab key={server.id} serverId={server.id} /></TabsContent>
+        )}
         {canViewConfig && (
           <TabsContent value="config" className="mt-4">
             <ConfigTab backendUrl={managerApiUrl!} serverId={server.id} />

@@ -152,3 +152,7 @@ Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/c
 ### Server header images
 
 Server headers are loaded through the Manager backend at `GET /api/data/server/:id/header`. Configure the Manager backend URL with HTTPS when serving the frontend over HTTPS. The backend fetches the stored game server URL at `/images/header` over HTTP or HTTPS; no game-server TLS setup is required. Deploy the backend endpoint before the frontend update. Headers require a configured Manager backend.
+
+### Live events
+
+When an operator enables Manager live events, verified administrators receive events through their existing authenticated live connection across application routes. The Events tab and dashboard show per-server session counts. Each server's browser-memory buffer holds at most 2,000 events and survives navigation and temporary connection loss. Reloading or changing sessions clears all data. Disabling the feature or losing authorization clears the event payloads and count for that server. Events are never replayed after reconnecting.

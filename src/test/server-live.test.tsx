@@ -152,3 +152,34 @@ class FakeWebSocket {
     for (const listener of this.listeners.get(type) ?? []) listener(event);
   }
 }
+
+describe('events socket ownership', () => {
+  const original = globalThis.WebSocket;
+  beforeEach(async () => {
+    FakeWebSocket.instances = [];
+    Object.defineProperty(globalThis, 'WebSocket', { configurable: true, value: FakeWebSocket });
+    const { configureEventsSession } = await import('@/lib/eventsLive');
+    configureEventsSession('https://manager.example', 'first-user', 'first-token');
+  });
+  afterEach(async () => {
+    const { configureEventsSession } = await import('@/lib/eventsLive');
+    configureEventsSession();
+    Object.defineProperty(globalThis, 'WebSocket', { configurable: true, value: original });
+  });
+  it('reconnects for identity changes and ignores late frames from old sockets', async () => {
+    const { configureEventsSession } = await import('@/lib/eventsLive');
+    const { rerender, unmount } = renderHook(({ session }) =>
+      useServerLiveSubscription('https://manager.example', [], vi.fn(), vi.fn(), session),
+    { initialProps: { session: 'first' } });
+    const old = FakeWebSocket.instances[0];
+    act(() => { old.open(); old.message({ type: 'server.status.subscribed', schemaVersion: 1, serverIds: [] }); });
+    expect(JSON.parse(old.sent[1])).toEqual({ type: 'events.watch', schemaVersion: 1 });
+    act(() => { configureEventsSession('https://manager.example', 'second-user', 'second-token'); rerender({ session: 'second' }); });
+    const current = FakeWebSocket.instances[1];
+    act(() => { current.open(); current.message({ type: 'server.status.subscribed', schemaVersion: 1, serverIds: [] }); });
+    act(() => old.disconnect(1006));
+    expect(JSON.parse(current.sent[1])).toEqual({ type: 'events.watch', schemaVersion: 1 });
+    expect(FakeWebSocket.instances).toHaveLength(2);
+    unmount();
+  });
+});

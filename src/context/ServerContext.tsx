@@ -3,6 +3,9 @@ import { useServers } from '@/hooks/useServers';
 import { useServerStatus } from '@/hooks/useServerStatus';
 import { useStorageMode } from '@/context/StorageModeContext';
 import { useAuth } from '@/context/AuthContext';
+import { useLayoutEffect } from 'react';
+import { configureEventsSession } from '@/lib/eventsLive';
+import { TOKEN_KEY } from '@/lib/authApi';
 import { ServerConfig, ServerWithStatus } from '@/types/server';
 
 interface ServerContextValue {
@@ -26,6 +29,11 @@ const ServerContext = createContext<ServerContextValue | undefined>(undefined);
 export function ServerProvider({ children }: { children: ReactNode }) {
   const { adapter, fixedBackendUrl } = useStorageMode();
   const { user } = useAuth();
+  const token = user ? localStorage.getItem(TOKEN_KEY) : null;
+  useLayoutEffect(() => {
+    configureEventsSession(fixedBackendUrl, user?.steamId, token);
+    return () => configureEventsSession();
+  }, [fixedBackendUrl, user?.steamId, token]);
   const { servers=[], refreshServers, addServer, approveServer, updateServer, setServerBlocked, removeServer, getServer } = useServers(adapter);
   const dashboardServers = servers.filter(server => !!user && server.dashboardVisible);
   const { statusMap, refreshAll, refreshOne } = useServerStatus(
@@ -33,6 +41,7 @@ export function ServerProvider({ children }: { children: ReactNode }) {
     adapter,
     user ? dashboardServers : [],
     user ? fixedBackendUrl : null,
+    user && token ? `${user.steamId}:${token}` : undefined,
   );
 
   const serverList: ServerWithStatus[] = servers.map(s => {

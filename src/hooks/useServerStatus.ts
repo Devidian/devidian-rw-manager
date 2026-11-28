@@ -19,6 +19,7 @@ export function useServerStatus(
   adapter: StorageAdapter,
   autoRefreshServers: ServerConfig[] = servers,
   backendUrl: string | null = null,
+  sessionKey?: string,
 ) {
   const [statusMap, setStatusMap] = useState<Record<string, ServerWithStatus>>({});
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -122,6 +123,7 @@ export function useServerStatus(
     liveSubscriptionServerIds,
     applySnapshot,
     applyChanged,
+    sessionKey,
   );
 
   useEffect(() => {

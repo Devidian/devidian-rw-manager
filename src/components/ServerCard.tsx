@@ -1,4 +1,5 @@
 import { getServerPlayerCount } from '@/lib/serverDisplay';
+import { useServerEvents } from '@/lib/eventsLive';
 import { useTranslation } from 'react-i18next';
 import { ServerWithStatus } from '@/types/server';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -18,6 +19,7 @@ interface ServerCardProps {
   server: ServerWithStatus;
   onRefresh: () => void;
   onDelete?: () => void;
+  showEvents?: boolean;
 }
 
 function StatusBadge({ status }: { status: ServerWithStatus['status'] }) {
@@ -54,8 +56,9 @@ function StatusBadge({ status }: { status: ServerWithStatus['status'] }) {
   );
 }
 
-export function ServerCard({ server, onRefresh, onDelete }: ServerCardProps) {
+export function ServerCard({ server, onRefresh, onDelete, showEvents = false }: ServerCardProps) {
   const { t, i18n } = useTranslation();
+  const eventState = useServerEvents(server.id);
   const dateLocale = i18n.language?.startsWith('de') ? deFns : enUS;
   const navigate = useNavigate();
   const data = server.queryData;
@@ -100,7 +103,10 @@ export function ServerCard({ server, onRefresh, onDelete }: ServerCardProps) {
               <p className="text-xs text-muted-foreground mt-0.5 truncate">{server.label}</p>
             )}
           </div>
-          <StatusBadge status={server.status} />
+          <div className="flex items-center gap-2">
+            {showEvents && eventState.available && <Badge variant="outline" aria-label={t('eventsSessionCount', { count: eventState.count })}>{t('eventsTitle')} {eventState.count}</Badge>}
+            <StatusBadge status={server.status} />
+          </div>
         </div>
       </CardHeader>
 

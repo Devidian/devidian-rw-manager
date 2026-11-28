@@ -144,7 +144,14 @@ function AppRoutes() {
 
   return (
     <AppWithAuth>
-      <Routes>
+      <SessionRoutes isConfigured={isConfigured} />
+    </AppWithAuth>
+  );
+}
+
+function SessionRoutes({ isConfigured }: { isConfigured: boolean }) {
+  const { isAuthenticated } = useAuth();
+  const routes = <Routes>
         <Route path="/setup" element={<LandingPage />} />
         <Route path="/auth/login" element={<LoginPage />} />
         <Route path="/auth/steam/callback" element={<SteamCallbackPage />} />
@@ -160,17 +167,14 @@ function AppRoutes() {
           <Route
             path="*"
             element={
-              <ServerProvider>
-                <Layout />
-              </ServerProvider>
+              isAuthenticated ? <Layout /> : <ServerProvider><Layout /></ServerProvider>
             }
           />
         ) : (
           <Route path="*" element={<Navigate to="/setup" replace />} />
         )}
-      </Routes>
-    </AppWithAuth>
-  );
+      </Routes>;
+  return isConfigured && isAuthenticated ? <ServerProvider>{routes}</ServerProvider> : routes;
 }
 
 function EmbeddedMapSteamCallbackPage() {
