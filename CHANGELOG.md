@@ -37,6 +37,13 @@
 * use periodic REST player refresh only while live updates are unavailable
 * resume `/live` polling only while the server-status WebSocket is unavailable
 
+## [1.11.0](https://github.com/Devidian/devidian-rw-manager/compare/rw-manager-v1.10.0...rw-manager-v1.11.0) (2026-11-28)
+
+
+### Added
+
+* display live server events for administrators ([7ceb683](https://github.com/Devidian/devidian-rw-manager/commit/7ceb68322285d52db03a12b880fbb9cebe16a45c))
+
 ## [1.10.0](https://github.com/Devidian/devidian-rw-manager/compare/rw-manager-v1.9.4...rw-manager-v1.10.0) (2026-11-27)
 
 
