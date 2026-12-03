@@ -37,6 +37,13 @@
 * use periodic REST player refresh only while live updates are unavailable
 * resume `/live` polling only while the server-status WebSocket is unavailable
 
+## [1.12.0](https://github.com/Devidian/devidian-rw-manager/compare/rw-manager-v1.11.0...rw-manager-v1.12.0) (2026-12-03)
+
+
+### Added
+
+* add voluntary project support to the imprint ([1457d24](https://github.com/Devidian/devidian-rw-manager/commit/1457d245a53d5734728dc83b432fae6d3adf5ef7))
+
 ## [1.11.0](https://github.com/Devidian/devidian-rw-manager/compare/rw-manager-v1.10.0...rw-manager-v1.11.0) (2026-11-28)
 
 
