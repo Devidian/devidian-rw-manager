@@ -1,4 +1,13 @@
 {
+  "projectSupportTitle": "Projektunterstützung",
+  "projectSupportFunding": "Sämtliche Projekte des Omega-Zirkel-Ökosystems entstehen im Rahmen meines privaten Hobbys. Die Entwicklung, der Betrieb der Infrastruktur sowie die anfallenden Serverkosten werden vollständig von mir selbst finanziert.",
+  "projectSupportAccess": "Ich stelle meine Arbeit gerne der Community zur Verfügung und erwarte dafür keinerlei finanzielle Gegenleistung. Alle angebotenen Funktionen und Projekte sollen unabhängig von einer finanziellen Unterstützung gleichermaßen zugänglich bleiben.",
+  "projectSupportCommunity": "In der Vergangenheit sind jedoch immer wieder Mitglieder der Community auf mich zugekommen und haben gefragt, ob sie meine Arbeit auch finanziell unterstützen können. Diese Möglichkeit möchte ich niemandem verwehren.",
+  "projectSupportShowDetails": "Wenn du trotz allem unbedingt einen kleinen freiwilligen Beitrag leisten möchtest, kannst du diesen Satz anklicken.",
+  "projectSupportVoluntary": "Vielen Dank für deine Bereitschaft, meine Projekte zu unterstützen! Bitte bedenke, dass eine finanzielle Unterstützung weder notwendig noch erwartet wird und damit keinerlei Ansprüche, Vorteile oder Gegenleistungen verbunden sind.",
+  "projectSupportShowPayment": "Wenn du meine Arbeit dennoch freiwillig unterstützen möchtest, klicke auch diesen Satz an.",
+  "projectSupportPayPal": "Über PayPal unterstützen",
+  "projectSupportRedirect": "Du wirst zu PayPal weitergeleitet. Die Höhe deines Beitrags bestimmst du selbst.",
   "participation": {
     "title": "Als Server teilnehmen",
     "intro": "Ein Server wird dauerhaft aufgenommen, sobald eine der drei folgenden Bedingungen erfüllt ist. Die Wege sind unabhängig voneinander; du musst nur einen wählen. Server aus der öffentlichen Masterliste ohne Freigabe erscheinen höchstens vorübergehend in der Liste.",

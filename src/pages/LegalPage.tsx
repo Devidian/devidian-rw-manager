@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { LegalFooter } from '@/components/LegalFooter';
+import { ProjectSupport } from '@/components/ProjectSupport';
 import { LEGAL_PAGES, LEGAL_UI, legalLocale, type LegalPageKey } from '@/content/legal';
 import { useTranslation } from 'react-i18next';
 
@@ -16,6 +17,8 @@ export default function LegalPage({ pageKey }: LegalPageProps) {
   const location = useLocation();
   const params = new URLSearchParams(location.search);
   const reportedServer = params.get('server');
+  // Keep the flag in the bundle so the container can substitute its runtime value.
+  const projectSupportDisabled = /^false$/.test(import.meta.env.VITE_PROJECT_SUPPORT_ENABLED ?? '');
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -54,6 +57,7 @@ export default function LegalPage({ pageKey }: LegalPageProps) {
               )}
             </section>
           ))}
+          {pageKey === 'imprint' && !projectSupportDisabled && <ProjectSupport />}
         </article>
       </main>
       <LegalFooter />

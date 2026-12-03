@@ -1,4 +1,13 @@
 {
+  "projectSupportTitle": "Project support",
+  "projectSupportFunding": "All projects in the Omega-Zirkel ecosystem are part of my personal hobby. I cover all development, infrastructure and server costs myself.",
+  "projectSupportAccess": "I’m happy to share my work with the community and expect nothing in return financially. All features and projects should remain equally accessible whether or not you choose to contribute.",
+  "projectSupportCommunity": "Over time, members of the community have asked whether they can also support my work financially. I’d like to leave that option open to anyone who wants it.",
+  "projectSupportShowDetails": "If you would still like to make a small voluntary contribution, you can click this sentence.",
+  "projectSupportVoluntary": "Thank you for considering supporting my projects! Please keep in mind that financial support is neither necessary nor expected, and it comes with no entitlements, benefits or anything in return.",
+  "projectSupportShowPayment": "If you would still like to support my work voluntarily, click this sentence as well.",
+  "projectSupportPayPal": "Support via PayPal",
+  "projectSupportRedirect": "You’ll be taken to PayPal, where you can choose how much to contribute.",
   "participation": {
     "title": "Join as a server",
     "intro": "A server is retained when any one of the following three conditions is met. They are independent; choose the one that fits your server. A public master-list server without approval may appear only temporarily.",

@@ -23,6 +23,7 @@ const replacements = {
   fixedBackendUrl: env.FIXED_BACKEND_URL || "",
   fixedBackendAdminId: env.FIXED_BACKEND_ADMIN || "",
   globalIntercomWsUrl: env.GLOBAL_INTERCOM_WS_URL || "",
+  projectSupportEnabled: env.PROJECT_SUPPORT_ENABLED?.trim() !== "false",
 };
 
 const applyReplacements = (text) => {
@@ -46,6 +47,10 @@ const applyReplacements = (text) => {
       replacements.globalIntercomWsUrl
         ? `${replacements.globalIntercomWsUrl}`
         : "",
+    )
+    .replace(
+      /VITE_PROJECT_SUPPORT_ENABLED_PLACEHOLDER/g,
+      String(replacements.projectSupportEnabled),
     );
 };
 

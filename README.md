@@ -98,6 +98,9 @@ Optional deployment variables:
 - `VITE_GLOBAL_INTERCOM_WS_URL`: Global Intercom relay WebSocket URL, for
   example `wss://example.com/ws`. When unset, the chat page stays visible in an
   unconfigured state.
+- `PROJECT_SUPPORT_ENABLED=false`: hides the optional project support section
+  on the imprint when serving the Docker image. For a custom static build, set
+  `VITE_PROJECT_SUPPORT_ENABLED=false` when running `npm run build`.
 
 ## How can I deploy this project?
 
