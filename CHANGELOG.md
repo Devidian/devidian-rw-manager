@@ -37,6 +37,13 @@
 * use periodic REST player refresh only while live updates are unavailable
 * resume `/live` polling only while the server-status WebSocket is unavailable
 
+## [1.13.0](https://github.com/Devidian/devidian-rw-manager/compare/rw-manager-v1.12.0...rw-manager-v1.13.0) (2026-12-05)
+
+
+### Added
+
+* add boss and loot editor ([7343377](https://github.com/Devidian/devidian-rw-manager/commit/7343377b8fb14089d6f1caab577543797695139f))
+
 ## [1.12.0](https://github.com/Devidian/devidian-rw-manager/compare/rw-manager-v1.11.0...rw-manager-v1.12.0) (2026-12-03)
 
 
