@@ -1,8 +1,10 @@
+import { BossesTab } from '@/components/BossesTab';
+import { authHeaders } from '@/lib/authApi';
 import { EventsTab } from '@/components/EventsTab';
 import { useServerEvents } from '@/lib/eventsLive';
 import { getServerPlayerCount } from '@/lib/serverDisplay';
 import { unexportedOnlineNames, type ListedOnlinePlayer } from '@/lib/onlinePlayers';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ServerWithStatus, DbPlayer, ServerConfig, ServerStatisticsBucket } from '@/types/server';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -764,9 +766,17 @@ export function ServerDetail({ server, onRefresh }: ServerDetailProps) {
   const { isAdmin, isAuthenticated, isSuperAdmin, user } = useAuth();
   const managerApiUrl = fixedBackendUrl ?? backendUrl ?? undefined;
   const [activeTab, setActiveTab] = useState('overview');
+  const [bossesCapability, setBossesCapability] = useState<{ serverId: string; baseUrl: string; userId: string; available: boolean; nameGroups: boolean } | null>(null);
+  const bossesAvailable = !!server?.id && !!managerApiUrl && bossesCapability?.serverId === server.id && bossesCapability.baseUrl === managerApiUrl && bossesCapability.userId === user?.id && bossesCapability.available;
+  const [bossDraftServer, setBossDraftServer] = useState<string | null>(null);
+  const bossesDirty = !!server?.id && bossDraftServer === server.id;
+  const setBossesDirty = useCallback((dirty: boolean) => {
+    const id = server?.id;
+    setBossDraftServer(current => dirty ? (id ?? null) : current === id ? null : current);
+  }, [server?.id]);
   const eventState = useServerEvents(server?.id ?? '');
   const eventsAvailable = isAuthenticated && eventState.available;
-  const selectedTab = activeTab === 'events' && !eventsAvailable ? 'overview' : activeTab;
+  const selectedTab = (activeTab === 'events' && !eventsAvailable) || (activeTab === 'bosses' && !bossesAvailable && !bossesDirty) ? 'overview' : activeTab;
   const [blockedPending, setBlockedPending] = useState(false);
   const canEdit = false;
   const showPublicFlag = mode === 'fixed' || mode === 'backend';
@@ -789,6 +799,21 @@ export function ServerDetail({ server, onRefresh }: ServerDetailProps) {
   useEffect(() => {
     if (isAuthenticated && managerApiUrl && server?.id) void fetchDatabasePlayers(managerApiUrl, server.id);
   }, [fetchDatabasePlayers, managerApiUrl, server?.id, isAuthenticated]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !user?.id || !managerApiUrl || !server?.id) {
+      setBossesCapability(null);
+      return;
+    }
+    let active = true;
+    const check = () => fetch(`${managerApiUrl.replace(/\/$/, '')}/api/storage/server/${encodeURIComponent(server.id)}/bosses/capability`, { headers: authHeaders(), signal: AbortSignal.timeout(10000) })
+      .then(response => response.ok ? response.json() : { available: false })
+      .then(result => { if (active) setBossesCapability({ serverId: server.id, baseUrl: managerApiUrl, userId: user.id, available: result.available === true, nameGroups: result.nameGroups === true }); })
+      .catch(() => { if (active) setBossesCapability({ serverId: server.id, baseUrl: managerApiUrl, userId: user.id, available: false, nameGroups: false }); });
+    void check();
+    const timer = window.setInterval(check, 30000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [isAuthenticated, user?.id, managerApiUrl, server?.id]);
 
   if (!server) {
     return (
@@ -835,7 +860,7 @@ export function ServerDetail({ server, onRefresh }: ServerDetailProps) {
             variant="ghost"
             size="sm"
             className="mb-3 text-muted-foreground hover:text-foreground -ml-2"
-            onClick={() => navigate('/')}
+            onClick={() => { if (!bossesDirty || window.confirm(t('bossEditor.unsaved'))) navigate('/'); }}
           >
             <ArrowLeft className="h-4 w-4 mr-1" />
             {t('dashboard')}
@@ -939,7 +964,7 @@ export function ServerDetail({ server, onRefresh }: ServerDetailProps) {
         ))}
       </div>
 
-      <Tabs value={selectedTab} onValueChange={setActiveTab}>
+      <Tabs value={selectedTab} onValueChange={value => { if (activeTab !== 'bosses' || !bossesDirty || window.confirm(t('bossEditor.unsaved'))) setActiveTab(value); }}>
         <TabsList className="bg-muted/30 border border-border">
           <TabsTrigger value="overview" className="gap-2 data-[state=active]:bg-muted">
             <Globe className="h-4 w-4" />
@@ -986,6 +1011,11 @@ export function ServerDetail({ server, onRefresh }: ServerDetailProps) {
               </span>
             </TabsTrigger>
           )}
+          {isAuthenticated && hasBackend && (bossesAvailable || (activeTab === 'bosses' && bossesDirty)) && (
+            <TabsTrigger value="bosses" className="gap-2 data-[state=active]:bg-muted">
+              <Sword className="h-4 w-4" />{t('bossesAndLoot')}
+            </TabsTrigger>
+          )}
           {canViewConfig && (
             <TabsTrigger value="config" className="gap-2 data-[state=active]:bg-muted">
               <Settings className="h-4 w-4" />
@@ -994,6 +1024,11 @@ export function ServerDetail({ server, onRefresh }: ServerDetailProps) {
           )}
         </TabsList>
 
+        {isAuthenticated && (bossesAvailable || (activeTab === 'bosses' && bossesDirty)) && managerApiUrl && (
+          <TabsContent value="bosses" className="mt-4">
+            <BossesTab key={server.id} baseUrl={managerApiUrl} serverId={server.id} available={bossesAvailable} nameGroupsAvailable={bossesCapability?.nameGroups === true} onDirtyChange={setBossesDirty} />
+          </TabsContent>
+        )}
         <TabsContent value="overview" className="mt-4">
           <Card className="bg-card border-border">
             <CardHeader className="pb-2">

@@ -159,3 +159,9 @@ Server headers are loaded through the Manager backend at `GET /api/data/server/:
 ### Live events
 
 When an operator enables Manager live events, verified administrators receive events through their existing authenticated live connection across application routes. The Events tab and dashboard show per-server session counts. Each server's browser-memory buffer holds at most 2,000 events and survives navigation and temporary connection loss. Reloading or changing sessions clears all data. Disabling the feature or losing authorization clears the event payloads and count for that server. Events are never replayed after reconnecting.
+
+### Bosses and loot configuration
+
+Verified game-server administrators can edit OZ Bosses groups and loot when remote configuration is enabled and the connected plugin supports it. Item and NPC selections use shared game definitions. The game server validates and stores each change.
+
+The Bosses editor supports collapsible groups, capability-gated name groups, and searchable item and clothing selections when the game server provides their catalogues.

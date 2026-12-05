@@ -13,7 +13,10 @@ Client storage, API and live-event integration. Backend owns the corresponding s
 - [Map live subscription](../../src/hooks/useMapLiveSubscription.ts) and [map live client](../../src/lib/mapLive.ts) consume live map updates.
 - [Map live tests](../../src/test/map-live.test.ts) and [admin mapping contract tests](../../src/test/admin-mapping-contract.test.ts) exercise client behavior.
 
+- [Game definitions](../../src/lib/gameDefinitions.ts) and [definition selection](../../src/components/DefinitionSelect.tsx) provide authenticated item, NPC and clothing retrieval and searchable equipment selection for the [Bosses editor](../../src/components/BossesTab.tsx), which gates name-group editing by server capability and preserves draft revisions.
+
 ## Dependencies
 
 - `rw-manager-backend/api` — REST data and storage modes. [Storage adapter](../../src/lib/storage.ts)
 - `rw-manager-backend/live` — live WebSocket subscription. [Map subscription](../../src/hooks/useMapLiveSubscription.ts)
+- `rw-girs/relay` — browser WebSocket client for chat and server presence. [Call site](../../src/context/GlobalIntercomContext.tsx)

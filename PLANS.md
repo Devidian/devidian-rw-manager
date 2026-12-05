@@ -18,3 +18,7 @@ Guest catalog, detail, and map access and Steam-only dashboard access are tracke
 - Planning and documentation standards: [docs/policies/repository-policy.md](docs/policies/repository-policy.md)
 
 Every implementation plan must include objective, ownership, dependencies, risks, validation strategy, affected repositories/apps, rollback considerations, and a markdown checkbox checklist.
+
+- [Bosses and loot editor](docs/active/bosses-editor.md) — implementation and Development integration validation.
+
+- Bosses editor name groups and equipment selection are tracked in `docs/active/bosses-editor.md`.

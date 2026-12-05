@@ -3,7 +3,7 @@
 
 ## Purpose
 
-React/Vite application for server management, maps, statistics and player workflows. [Application](../src/App.tsx) assembles providers and routes; [bootstrap](../src/main.tsx) mounts it. Browser integrations consume the Manager backend REST and live APIs.
+React/Vite application for server management, maps, statistics and player workflows. [Application](../src/App.tsx) assembles providers and routes; [bootstrap](../src/main.tsx) mounts it. Browser integrations consume the Manager backend REST and live APIs. The [container](../Dockerfile) launches a [Node server](../server/main.mjs) for the built frontend.
 
 ## Modules
 
