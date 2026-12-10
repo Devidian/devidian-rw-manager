@@ -37,6 +37,13 @@
 * use periodic REST player refresh only while live updates are unavailable
 * resume `/live` polling only while the server-status WebSocket is unavailable
 
+## [1.13.1](https://github.com/Devidian/devidian-rw-manager/compare/rw-manager-v1.13.0...rw-manager-v1.13.1) (2026-12-10)
+
+
+### Fixed
+
+* support guest satellite maps and link the OZ Plugin Portal ([5db70b3](https://github.com/Devidian/devidian-rw-manager/commit/5db70b396ed635a07a86d6a7fe1f04c56c2a9404))
+
 ## [1.13.0](https://github.com/Devidian/devidian-rw-manager/compare/rw-manager-v1.12.0...rw-manager-v1.13.0) (2026-12-05)
 
 
