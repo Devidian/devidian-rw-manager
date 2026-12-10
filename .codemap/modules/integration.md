@@ -16,6 +16,9 @@ Client storage, API and live-event integration. Backend owns the corresponding s
 
 - [Game definitions](../../src/lib/gameDefinitions.ts) and [definition selection](../../src/components/DefinitionSelect.tsx) provide authenticated item, NPC and clothing retrieval and searchable equipment selection for the [Bosses editor](../../src/components/BossesTab.tsx), which gates name-group editing by server capability and preserves draft revisions.
 
+- The [shared Advanced Chat view](../../src/components/AdvancedChat.tsx) handles authenticated subscriptions in server detail and the [standalone and embed routes](../../src/pages/AdvancedChatPage.tsx).
+- [Chat metadata](../../src/components/ChatMetadata.tsx) displays origin and language using tooltips and bundled flag assets.
+
 ## Dependencies
 
 - `rw-manager-backend/api` — REST data and storage modes. [Storage adapter](../../src/lib/storage.ts)

@@ -31,6 +31,7 @@ import type { UseDatabasePlayersResult } from '@/hooks/useDatabasePlayers';
 import { useServerConfig } from '@/hooks/useServerConfig';
 import { useServerContext } from '@/context/ServerContext';
 import { useStorageMode } from '@/context/StorageModeContext';
+import { AdvancedChat } from '@/components/AdvancedChat';
 import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
@@ -765,6 +766,21 @@ export function ServerDetail({ server, onRefresh }: ServerDetailProps) {
   const { mode, fixedBackendUrl, backendUrl } = useStorageMode();
   const { isAdmin, isAuthenticated, isSuperAdmin, user } = useAuth();
   const managerApiUrl = fixedBackendUrl ?? backendUrl ?? undefined;
+  const [chatSupport, setChatSupport] = useState<{ key: string; available: boolean }>();
+  const chatKey = JSON.stringify([managerApiUrl, server?.id]);
+  const chatAvailable = chatSupport?.key === chatKey && chatSupport.available;
+  useEffect(() => {
+    if (!managerApiUrl || !server?.id) return;
+    let active = true;
+    const endpoint = `${managerApiUrl.replace(/\/$/, '')}/api/data/server/${encodeURIComponent(server.id)}/advanced-chat`;
+    const check = () => fetch(endpoint, { signal: AbortSignal.timeout(6000) })
+      .then(async (response) => response.ok && (await response.json()).available === true)
+      .catch(() => false)
+      .then((available) => { if (active) setChatSupport({ key: chatKey, available }); });
+    void check();
+    const timer = window.setInterval(check, 8000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [managerApiUrl, server?.id, chatKey]);
   const [activeTab, setActiveTab] = useState('overview');
   const [bossesCapability, setBossesCapability] = useState<{ serverId: string; baseUrl: string; userId: string; available: boolean; nameGroups: boolean } | null>(null);
   const bossesAvailable = !!server?.id && !!managerApiUrl && bossesCapability?.serverId === server.id && bossesCapability.baseUrl === managerApiUrl && bossesCapability.userId === user?.id && bossesCapability.available;
@@ -981,6 +997,11 @@ export function ServerDetail({ server, onRefresh }: ServerDetailProps) {
             <BarChart3 className="h-4 w-4" />
             {t('statistics')}
           </TabsTrigger>
+          {managerApiUrl && (chatAvailable || activeTab === 'advanced-chat') && (
+            <TabsTrigger value="advanced-chat" className="gap-2 data-[state=active]:bg-muted">
+              {t('advancedChat.title')}
+            </TabsTrigger>
+          )}
           {hasBackend && adminMapping.map.available && (
             <TabsTrigger value="admin-map" className="gap-2 data-[state=active]:bg-muted">
               <MapIcon className="h-4 w-4" />
@@ -1027,6 +1048,11 @@ export function ServerDetail({ server, onRefresh }: ServerDetailProps) {
         {isAuthenticated && (bossesAvailable || (activeTab === 'bosses' && bossesDirty)) && managerApiUrl && (
           <TabsContent value="bosses" className="mt-4">
             <BossesTab key={server.id} baseUrl={managerApiUrl} serverId={server.id} available={bossesAvailable} nameGroupsAvailable={bossesCapability?.nameGroups === true} onDirtyChange={setBossesDirty} />
+          </TabsContent>
+        )}
+        {managerApiUrl && (chatAvailable || activeTab === 'advanced-chat') && (
+          <TabsContent value="advanced-chat" className="mt-4">
+            <AdvancedChat baseUrl={managerApiUrl} serverId={server.id} />
           </TabsContent>
         )}
         <TabsContent value="overview" className="mt-4">

@@ -1,0 +1,1 @@
+Selected 4:3 flags from [flag-icons 7.6.0](https://github.com/lipis/flag-icons/tree/v7.6.0), distributed under the included MIT license. The chat language mapping uses these as visual language labels.

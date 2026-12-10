@@ -166,3 +166,5 @@ When an operator enables Manager live events, verified administrators receive ev
 Verified game-server administrators can edit OZ Bosses groups and loot when remote configuration is enabled and the connected plugin supports it. Item and NPC selections use shared game definitions. The game server validates and stores each change.
 
 The Bosses editor supports collapsible groups, capability-gated name groups, and searchable item and clothing selections when the game server provides their catalogues.
+
+For servers with OZ Advanced Chat enabled, use the Server Chat tab and the standalone or embedded chat routes. Each view uses Steam authentication and the same Manager WebSocket permissions.

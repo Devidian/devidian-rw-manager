@@ -512,5 +512,46 @@
     "connected": "Verbunden",
     "disconnected": "Getrennt"
   },
-  "eventsSessionCount": "{{count}} Ereignisse in dieser Sitzung empfangen"
+  "eventsSessionCount": "{{count}} Ereignisse in dieser Sitzung empfangen",
+  "advancedChat": {
+    "title": "Serverchat",
+    "standalone": "Chatseite öffnen",
+    "history": "Chatverlauf",
+    "presence": "Teilnehmende",
+    "send": "Senden",
+    "message": "Nachricht",
+    "identity": "Du sendest als {{name}}",
+    "access": {
+      "loading": "Chat-Verfügbarkeit wird geprüft …",
+      "login": "Melde dich mit Steam an, um deinen Chat-Zugang zu prüfen.",
+      "membership": "Der Chat setzt einen verifizierten Spieler auf diesem Server und die Manager-Freigabe voraus. Tritt dem Server bei und prüfe /ozt privacy.",
+      "manager_consent": "Erteile die Manager-Freigabe für diesen Server unter /ozt privacy.",
+      "chat_consent": "Erteile die Advanced-Chat-Freigabe auf diesem Server unter /ozt privacy.",
+      "offline": "Der Spielserver ist getrennt. Dein Zugang kann nach der Wiederverbindung geprüft werden.",
+      "refreshing": "Dein Chat-Zugang wird geprüft …",
+      "unavailable": "Advanced Chat ist auf diesem Server nicht verfügbar."
+    },
+    "connection": {
+      "connected": "Mit dem Spiel verbunden",
+      "restricted": "Zum Senden brauchst du eine aktuelle Chatberechtigung im Spiel. Tritt dem Server bei, um zu senden.",
+      "offline": "Spielserver getrennt. Senden ist derzeit nicht möglich."
+    },
+    "origin": {
+      "game": "Spiel",
+      "web": "Web",
+      "both": "Spiel und Web"
+    },
+    "delivery": {
+      "sending": "Warte auf den Spielserver …",
+      "delivered": "An den Spielserver zugestellt.",
+      "unavailable": "Der Spielserver ist nicht verfügbar. Die Nachricht wird nicht zwischengespeichert.",
+      "unconfirmed": "Die Zustellung konnte nicht bestätigt werden.",
+      "restricted": "Der Spielserver hat das Senden für diesen Charakter verweigert.",
+      "invalid": "Ungültige Nachricht. Erlaubt sind bis zu 400 Zeichen.",
+      "rate_limited": "Warte kurz, bevor du erneut sendest.",
+      "chat_consent": "Die Advanced-Chat-Freigabe ist erforderlich.",
+      "manager_consent": "Die Manager-Freigabe ist erforderlich.",
+      "membership": "Der Spielserver konnte deine Mitgliedschaft nicht verifizieren."
+    }
+  }
 }

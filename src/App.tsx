@@ -35,6 +35,7 @@ import LoginPage from './pages/LoginPage';
 import SteamCallbackPage from './pages/SteamCallbackPage';
 import { LegalFooter } from './components/LegalFooter';
 import LegalPage from './pages/LegalPage';
+import AdvancedChatPage, { AdvancedChatSteamCallbackPage } from './pages/AdvancedChatPage';
 import EmbeddedMapPage from './pages/EmbeddedMapPage';
 
 const queryClient = new QueryClient();
@@ -156,6 +157,10 @@ function SessionRoutes({ isConfigured }: { isConfigured: boolean }) {
         <Route path="/auth/login" element={<LoginPage />} />
         <Route path="/auth/steam/callback" element={<SteamCallbackPage />} />
         <Route path="/embedded-map/:serverId/auth/steam/callback" element={<EmbeddedMapSteamCallbackPage />} />
+        <Route path="/chat/:serverId" element={<AdvancedChatPage />} />
+        <Route path="/chat/:serverId/auth/steam/callback" element={<AdvancedChatSteamCallbackPage />} />
+        <Route path="/embedded-chat/:serverId" element={<AdvancedChatPage embed />} />
+        <Route path="/embedded-chat/:serverId/auth/steam/callback" element={<AdvancedChatSteamCallbackPage embed />} />
         <Route path="/embedded-map" element={<EmbeddedMapPage />} />
         <Route path="/embedded-map/:serverId" element={<EmbeddedMapPage />} />
         <Route path="/imprint" element={<LegalPage pageKey="imprint" />} />

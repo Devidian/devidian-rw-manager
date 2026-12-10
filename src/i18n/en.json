@@ -512,5 +512,46 @@
     "connected": "Connected",
     "disconnected": "Disconnected"
   },
-  "eventsSessionCount": "{{count}} events received this session"
+  "eventsSessionCount": "{{count}} events received this session",
+  "advancedChat": {
+    "title": "Server chat",
+    "standalone": "Open chat page",
+    "history": "Chat history",
+    "presence": "Participants",
+    "send": "Send",
+    "message": "Message",
+    "identity": "Sending as {{name}}",
+    "access": {
+      "loading": "Checking chat availability…",
+      "login": "Sign in with Steam to check your chat access.",
+      "membership": "Chat requires a verified player on this server and Manager permission. Join the server and check /ozt privacy.",
+      "manager_consent": "Enable Manager permission for this server in /ozt privacy.",
+      "chat_consent": "Enable Advanced Chat permission in /ozt privacy on this server.",
+      "offline": "The game server is disconnected. Your access can be checked when it reconnects.",
+      "refreshing": "Checking your chat access…",
+      "unavailable": "Advanced Chat is unavailable on this server."
+    },
+    "connection": {
+      "connected": "Connected to game",
+      "restricted": "Sending requires current in-game chat permission. Join the server to send.",
+      "offline": "Game server disconnected. Sending is unavailable."
+    },
+    "origin": {
+      "game": "Game",
+      "web": "Web",
+      "both": "Game and Web"
+    },
+    "delivery": {
+      "sending": "Waiting for the game server…",
+      "delivered": "Delivered to the game server.",
+      "unavailable": "The game server is unavailable. The message was not queued.",
+      "unconfirmed": "Delivery could not be confirmed.",
+      "restricted": "The game server denied sending for this character.",
+      "invalid": "This message is invalid. The maximum length is 400 characters.",
+      "rate_limited": "Wait briefly before sending another message.",
+      "chat_consent": "Advanced Chat permission is required.",
+      "manager_consent": "Manager permission is required.",
+      "membership": "The game server could not verify your membership."
+    }
+  }
 }
