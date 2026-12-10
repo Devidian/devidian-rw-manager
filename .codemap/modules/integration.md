@@ -11,6 +11,7 @@ Client storage, API and live-event integration. Backend owns the corresponding s
 - The [catalog hook](../../src/hooks/useServers.ts) refreshes and expires discovery-only REST observations. The [statistics page](../../src/pages/StatisticsPage.tsx) consumes the optional anonymous hourly buckets alongside participating-server history.
 - [Events tab](../../src/components/EventsTab.tsx) uses the [session event store](../../src/lib/eventsLive.ts) and shared status socket for bounded per-server memory and session counts across routes. [Tests](../../src/test/events-live.test.tsx) exercise filtering and authorization loss.
 - [Map live subscription](../../src/hooks/useMapLiveSubscription.ts) and [map live client](../../src/lib/mapLive.ts) consume live map updates.
+- The [embedded map](../../src/pages/EmbeddedMapPage.tsx) forwards the `allowSat=1` opt-in to the server-specific public data endpoint and uses its optional satellite metadata in the shared map controls.
 - [Map live tests](../../src/test/map-live.test.ts) and [admin mapping contract tests](../../src/test/admin-mapping-contract.test.ts) exercise client behavior.
 
 - [Game definitions](../../src/lib/gameDefinitions.ts) and [definition selection](../../src/components/DefinitionSelect.tsx) provide authenticated item, NPC and clothing retrieval and searchable equipment selection for the [Bosses editor](../../src/components/BossesTab.tsx), which gates name-group editing by server capability and preserves draft revisions.

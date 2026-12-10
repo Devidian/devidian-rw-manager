@@ -9,7 +9,7 @@ import {
 import { ServerWithStatus } from '@/types/server';
 import { useAuth } from '@/context/AuthContext';
 import { useGlobalIntercom } from '@/context/GlobalIntercomContext';
-import { BarChart3, LayoutDashboard, Server, Loader2, LogOut, LogIn, User, Users, List, MessageSquare, GitMerge, Handshake, Lock } from 'lucide-react';
+import { BarChart3, ExternalLink, LayoutDashboard, Server, Loader2, LogOut, LogIn, User, Users, List, MessageSquare, GitMerge, Handshake, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import type { ReactNode } from 'react';
@@ -101,7 +101,7 @@ export function AppSidebar({ servers, onlinePlayerCount }: AppSidebarProps) {
   const { unreadCount } = useGlobalIntercom();
 
   return (
-    <Sidebar className="border-r border-sidebar-border">
+    <Sidebar mobileTitle={t('navigation')} className="border-r border-sidebar-border">
       <SidebarHeader className="px-4 py-4 border-b border-sidebar-border">
         <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded bg-primary/20 border border-primary/30">
@@ -129,6 +129,19 @@ export function AppSidebar({ servers, onlinePlayerCount }: AppSidebarProps) {
               <NavigationItem to="/global-intercom" label={t('globalIntercomChat')} icon={<MessageSquare className="size-4 shrink-0" />} locked={!isAuthenticated} badge={unreadCount} />
               <li role="separator" className="mx-3 my-1 border-t border-sidebar-border" />
               <NavigationItem to="/teilnehmen" label={t('participation.title')} icon={<Handshake className="size-4 shrink-0" />} />
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                  <a
+                    href="https://rw-plugins.omega-zirkel.de/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="gap-3 px-3 text-sidebar-foreground"
+                  >
+                    <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
+                    <span className="min-w-0 flex-1 truncate">{t('ozPluginPortal')}</span>
+                  </a>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
               {isAuthenticated && isSuperAdmin && (
                 <>
                   <li role="separator" className="mx-3 my-1 border-t border-sidebar-border" />

@@ -117,11 +117,6 @@ Direct local game queries display anonymous live rows without profile links.
 
 ## Embedded map
 
-When the renderer publishes `satelliteTileUrl`, both the embedded and regular
-map offer a satellite base-layer toggle. Without satellite tiles the control
-stays hidden. Player profiles read the backend's cached server history and
-display per-server playtime where available.
-
 With `VITE_FIXED_BACKEND_URL` configured, `/embedded-map/:serverId` is a public,
 standalone map route suitable for an iframe, for example
 `/embedded-map/server-51b6fa813f487c455df7ff04`. It loads only that server's
@@ -129,12 +124,15 @@ public `/api/data` map endpoints. Steam sign-in is available on the map itself;
 after the OpenID callback it returns to the same embedded route, where the
 signed-in player can enable the private "Where have I been?" layer.
 
-For the copy actions in the map context menu, grant the embedded document
-clipboard access:
+Set `allowSat=1` in the iframe URL to let guests select the satellite layer
+when the renderer publishes satellite imagery for that map. The surface map
+is shown first. Missing or unsupported values such as `allowSat=0` keep the
+default guest view. Copy actions in
+the map context menu use the iframe's `clipboard-write` permission.
 
 ```html
 <iframe
-  src="https://rw-servers.omega-zirkel.de/embedded-map/server-51b6fa813f487c455df7ff04"
+  src="https://rw-manager.omega-zirkel.de/embedded-map/server-51b6fa813f487c455df7ff04?allowSat=1"
   allow="clipboard-write"
   title="Rising World map"
 ></iframe>
@@ -143,6 +141,9 @@ clipboard access:
 If the embedding site uses `sandbox`, it must also permit the capabilities it
 needs. When clipboard access is denied, the map presents the value in a
 selectable in-page field for manual copying.
+
+Player profiles read the backend's cached server history and display
+per-server playtime where available.
 
 ## Can I connect a custom domain to my Lovable project?
 

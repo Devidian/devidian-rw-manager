@@ -100,6 +100,7 @@ export function AdminMapTab({
   metadata,
   mapLayers,
   isAuthenticated = false,
+  allowGuestSatellite = false,
   apiPath = '/api/storage',
   mapControls,
   embeddedMapHref,
@@ -112,6 +113,7 @@ export function AdminMapTab({
   mapLayers: MapLayersState;
   isAdmin?: boolean;
   isAuthenticated?: boolean;
+  allowGuestSatellite?: boolean;
   apiPath?: string;
   mapControls?: ReactNode;
   embeddedMapHref?: string;
@@ -149,7 +151,7 @@ export function AdminMapTab({
   const [selectedMarkets, setSelectedMarkets] = useState<MapNpcMarket[]>([]);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const tileUrl = resolveTileUrl(metadata.tileUrl, tileBaseUrl);
-  const satelliteTileUrl = isAuthenticated && metadata.satelliteTileUrl
+  const satelliteTileUrl = (isAuthenticated || allowGuestSatellite) && metadata.satelliteTileUrl
     ? resolveTileUrl(metadata.satelliteTileUrl, tileBaseUrl) : undefined;
   const nativeTileSizeBlocks = metadata.chunkSize * metadata.nativeTileSizeChunks;
   const initialSectorSize = 8192 / nativeTileSizeBlocks;

@@ -173,6 +173,23 @@ describe('AdminMapTab', () => {
     expect(removedTileLayerUrls).toEqual([satelliteTileUrl]);
   });
 
+  it('lets opted-in guests select satellite tiles while retaining guest controls', () => {
+    const surface = metadata('world-a', 'World A');
+    const satelliteTileUrl = 'https://map.example.com/satellite/{z}/{x}/{y}.png';
+    render(<TestAdminMapTab apiBaseUrl="https://manager.example.com" serverId="server-1"
+      isAuthenticated={false} allowGuestSatellite metadata={{ ...surface, satelliteTileUrl }} />);
+
+    const toggle = screen.getByRole('checkbox', { name: 'mapLayerSatellite' });
+    expect(toggle).not.toBeChecked();
+    expect(tileLayerUrls).toEqual([surface.tileUrl]);
+    expect(screen.getByText('mapLayerSectors')).toBeInTheDocument();
+    expect(screen.queryByText('mapLayerClaims')).not.toBeInTheDocument();
+    expect(screen.queryByText('mapLayerAutoRefresh')).not.toBeInTheDocument();
+
+    fireEvent.click(toggle);
+    expect(tileLayerUrls).toEqual([surface.tileUrl, satelliteTileUrl]);
+  });
+
   it('initially fits generated tiles without locking map panning to them', () => {
     render(
       <TestAdminMapTab

@@ -1,7 +1,7 @@
 import { Gamepad2, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { AdminMapTab } from '@/components/AdminMapTab';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
@@ -14,6 +14,9 @@ const DATA_API_PATH = '/api/data';
 
 export default function EmbeddedMapPage() {
   const { serverId } = useParams<{ serverId: string }>();
+  const [searchParams] = useSearchParams();
+  const satelliteOptions = searchParams.getAll('allowSat');
+  const allowGuestSatellite = satelliteOptions.length === 1 && satelliteOptions[0] === '1';
   const { t } = useTranslation();
   const { fixedBackendUrl } = useStorageMode();
   const { hasAuthService, isAdmin, isAuthenticated, loginWithSteam } = useAuth();
@@ -28,7 +31,7 @@ export default function EmbeddedMapPage() {
     }
     const controller = new AbortController();
     setLoading(true);
-    fetch(embeddedMapRequestUrl(fixedBackendUrl, serverId), {
+    fetch(embeddedMapRequestUrl(fixedBackendUrl, serverId, allowGuestSatellite), {
       signal: controller.signal,
     })
       .then(async (response) => {
@@ -43,7 +46,7 @@ export default function EmbeddedMapPage() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [fixedBackendUrl, serverId]);
+  }, [fixedBackendUrl, serverId, allowGuestSatellite]);
 
   const metadata = map.available ? map.metadata : undefined;
   const mapLayers = useMapLayers(
@@ -73,6 +76,7 @@ export default function EmbeddedMapPage() {
         mapLayers={mapLayers}
         isAdmin={isAdmin}
         isAuthenticated={isAuthenticated}
+        allowGuestSatellite={allowGuestSatellite}
         fullViewport
         mapControls={!isAuthenticated && hasAuthService ? (
           <Button
@@ -89,6 +93,7 @@ export default function EmbeddedMapPage() {
   );
 }
 
-export function embeddedMapRequestUrl(backendUrl: string, serverId: string): string {
-  return `${backendUrl.replace(/\/$/, '')}${DATA_API_PATH}/server/${encodeURIComponent(serverId)}/map`;
+export function embeddedMapRequestUrl(backendUrl: string, serverId: string, allowGuestSatellite = false): string {
+  const mapUrl = `${backendUrl.replace(/\/$/, '')}${DATA_API_PATH}/server/${encodeURIComponent(serverId)}/map`;
+  return allowGuestSatellite ? `${mapUrl}?allowSat=1` : mapUrl;
 }

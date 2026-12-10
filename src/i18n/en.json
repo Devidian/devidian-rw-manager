@@ -352,6 +352,7 @@
   "storageLocal": "Local",
   "storageFixed": "Dedicated",
   "navigation": "Navigation",
+  "ozPluginPortal": "OZ Plugin Portal",
   "navigationLoginRequired": "Login required",
   "server": "Server",
   "myServers": "My servers",

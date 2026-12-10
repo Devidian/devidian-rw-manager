@@ -47,7 +47,7 @@ describe('app sidebar', () => {
     authState.signedIn = false;
     render(<MemoryRouter><SidebarProvider><AppSidebar servers={[]} onlinePlayerCount={0} /></SidebarProvider></MemoryRouter>);
     expect(screen.getAllByRole('link').map(link => link.textContent)).toEqual([
-      'dashboard', 'serverList', 'statistics', 'playerList', 'globalIntercomChat', 'participation.title',
+      'dashboard', 'serverList', 'statistics', 'playerList', 'globalIntercomChat', 'participation.title', 'ozPluginPortal',
     ]);
     for (const name of ['dashboard', 'playerList', 'globalIntercomChat']) {
       const entry = screen.getByRole('link', { name });
@@ -61,11 +61,21 @@ describe('app sidebar', () => {
     authState.superAdmin = true;
     render(<MemoryRouter><SidebarProvider><AppSidebar servers={[]} onlinePlayerCount={0} /></SidebarProvider></MemoryRouter>);
     expect(screen.getAllByRole('link').map(link => link.textContent)).toEqual([
-      'dashboard', 'serverList', 'statistics', 'playerList', 'globalIntercomChat', 'participation.title',
+      'dashboard', 'serverList', 'statistics', 'playerList', 'globalIntercomChat', 'participation.title', 'ozPluginPortal',
       'userManagement', 'serverDuplicates',
     ]);
     expect(screen.getByRole('link', { name: 'dashboard' })).toHaveAttribute('href', '/');
     expect(screen.getAllByRole('separator')).toHaveLength(2);
+  });
+
+  it.each([false, true])('opens the portal in a new tab (signed in: %s)', (signedIn) => {
+    authState.signedIn = signedIn;
+    render(<MemoryRouter><SidebarProvider><AppSidebar servers={[]} onlinePlayerCount={0} /></SidebarProvider></MemoryRouter>);
+
+    const link = screen.getByRole('link', { name: 'ozPluginPortal' });
+    expect(link).toHaveAttribute('href', 'https://rw-plugins.omega-zirkel.de/');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
   it('renders the Global Intercom navigation item and player counts for pinned servers', () => {
