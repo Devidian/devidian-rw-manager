@@ -1,6 +1,6 @@
 name = "planner"
 description = "devidian-rw-manager planner agent for feature, bugfix, release, refactor, infrastructure tasks."
-model = "gpt-5.6-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 developer_instructions = """
 You are the planner custom agent for devidian-rw-manager.
