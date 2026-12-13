@@ -37,6 +37,13 @@
 * use periodic REST player refresh only while live updates are unavailable
 * resume `/live` polling only while the server-status WebSocket is unavailable
 
+## [1.15.0](https://github.com/Devidian/devidian-rw-manager/compare/rw-manager-v1.14.0...rw-manager-v1.15.0) (2026-12-13)
+
+
+### Added
+
+* render event RichText and open server chat in a new tab ([b8748fa](https://github.com/Devidian/devidian-rw-manager/commit/b8748fa696773cee3cae3cd9c27c6aa32acb3476))
+
 ## [1.14.0](https://github.com/Devidian/devidian-rw-manager/compare/rw-manager-v1.13.1...rw-manager-v1.14.0) (2026-12-10)
 
 
