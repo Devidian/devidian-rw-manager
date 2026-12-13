@@ -37,6 +37,13 @@
 * use periodic REST player refresh only while live updates are unavailable
 * resume `/live` polling only while the server-status WebSocket is unavailable
 
+## [1.16.0](https://github.com/Devidian/devidian-rw-manager/compare/rw-manager-v1.15.0...rw-manager-v1.16.0) (2026-12-13)
+
+
+### Added
+
+* support optional Advanced Chat origin indicators ([336c934](https://github.com/Devidian/devidian-rw-manager/commit/336c9342036e191d7430d5465e70d9a0a0908cc5))
+
 ## [1.15.0](https://github.com/Devidian/devidian-rw-manager/compare/rw-manager-v1.14.0...rw-manager-v1.15.0) (2026-12-13)
 
 
