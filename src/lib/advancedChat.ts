@@ -10,6 +10,7 @@ export interface ChatMessage extends ChatIdentity {
   timestamp: string;
   content: string;
   origin: 'game' | 'web';
+  originIndicator?: string;
 }
 
 export interface ChatPresence extends ChatIdentity {
@@ -40,7 +41,9 @@ function message(value: unknown): ChatMessage | undefined {
   if (!player || !data || typeof data.id !== 'string' || typeof data.timestamp !== 'string' ||
       !Number.isFinite(Date.parse(data.timestamp)) || typeof data.content !== 'string' ||
       (data.origin !== 'game' && data.origin !== 'web')) return undefined;
-  return { ...player, id: data.id, timestamp: data.timestamp, content: data.content, origin: data.origin };
+  const indicator = typeof data.originIndicator === 'string' && data.originIndicator.length <= 64 &&
+    !/[\p{Cc}\p{Zl}\p{Zp}<>]/u.test(data.originIndicator) ? { originIndicator: data.originIndicator } : {};
+  return { ...player, ...indicator, id: data.id, timestamp: data.timestamp, content: data.content, origin: data.origin };
 }
 
 function presence(value: unknown): ChatPresence | undefined {

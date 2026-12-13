@@ -168,3 +168,4 @@ Verified game-server administrators can edit OZ Bosses groups and loot when remo
 The Bosses editor supports collapsible groups, capability-gated name groups, and searchable item and clothing selections when the game server provides their catalogues.
 
 For servers with OZ Advanced Chat enabled, use the Server Chat tab and the standalone or embedded chat routes. Each view uses Steam authentication and the same Manager WebSocket permissions.
+Advanced Chat accepts an optional plain-text `originIndicator` on version 1 messages. An empty string hides the message icon. Missing or invalid values keep the legacy origin display.

@@ -37,16 +37,18 @@ export function ChatLanguage({ code }: { code: string }) {
   );
 }
 
-export function ChatOrigin({ origin }: { origin: 'game' | 'web' | 'both' }) {
+export function ChatOrigin({ origin, indicator }: { origin: 'game' | 'web' | 'both'; indicator?: string }) {
   const { t } = useTranslation();
+  if (indicator === '') return null;
   const label = t(`advancedChat.origin.${origin}`);
 
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <span className="inline-flex shrink-0 items-center gap-1" aria-label={label} role="img" tabIndex={0}>
-          {origin !== 'web' && <Gamepad2 className="size-3.5" aria-hidden />}
-          {origin !== 'game' && <Globe2 className="size-3.5" aria-hidden />}
+          {indicator !== undefined && <span aria-hidden>{indicator}</span>}
+          {indicator === undefined && origin !== 'web' && <Gamepad2 className="size-3.5" aria-hidden />}
+          {indicator === undefined && origin !== 'game' && <Globe2 className="size-3.5" aria-hidden />}
         </span>
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>

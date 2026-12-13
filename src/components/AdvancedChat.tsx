@@ -198,7 +198,7 @@ function ChatSession({ baseUrl, serverId, view = 'detail', token }: ChatProps & 
                     {entry.group && <span>{entry.group}</span>}
                     <ChatLanguage code={entry.language} />
                     <time dateTime={entry.timestamp}>{new Intl.DateTimeFormat(i18n.language, { timeStyle: 'short' }).format(new Date(entry.timestamp))}</time>
-                    <ChatOrigin origin={entry.origin} />
+                    <ChatOrigin origin={entry.origin} indicator={entry.originIndicator} />
                   </div>
                   <div className="whitespace-pre-wrap"><ChatContent content={entry.content} /></div>
                 </li>
