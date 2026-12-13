@@ -1,9 +1,35 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-import { ChatContent } from '@/components/AdvancedChat';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AdvancedChat, ChatContent } from '@/components/AdvancedChat';
 import { advancedChatUrl, appendChatMessage, parseChatFrame } from '@/lib/advancedChat';
 
+vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: false, hasAuthService: false }) }));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+
 describe('Advanced Chat browser contract', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('opens the detail view chat destination in a new tab with opener isolation', () => {
+    vi.stubGlobal('WebSocket', class { close() {} });
+    const props = { baseUrl: 'https://manager.example/backend', serverId: 'server/1' };
+    const { rerender } = render(
+      <MemoryRouter basename="/manager" initialEntries={['/manager/server/server%2F1']}>
+        <AdvancedChat {...props} />
+      </MemoryRouter>,
+    );
+    const link = screen.getByRole('link', { name: 'advancedChat.standalone' });
+    expect(link).toHaveAttribute('href', '/manager/chat/server%2F1');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    rerender(
+      <MemoryRouter basename="/manager" initialEntries={['/manager/server/server%2F1']}>
+        <AdvancedChat {...props} view="embed" />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole('link', { name: 'advancedChat.standalone' })).toBeNull();
+  });
+
   it('uses the existing backend base path without a token in the URL', () => {
     expect(advancedChatUrl('https://manager.example/backend/')).toBe('wss://manager.example/backend/api/storage/advanced-chat');
   });

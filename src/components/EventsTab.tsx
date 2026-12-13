@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useEventsState } from '@/lib/eventsLive';
+import { RichText } from '@/components/RichText';
 import { Button } from '@/components/ui/button';
 
 export function EventsTab({ serverId }: { serverId: string }) {
@@ -39,7 +40,9 @@ function EventsView({ serverId }: { serverId: string }) {
         {visible.length === 0 ? <p className="p-4 text-sm text-muted-foreground">{t('eventsEmpty')}</p> : <table className="w-full text-sm text-left">
           <thead><tr className="border-b">{['eventsPlayer', 'eventsMessage', 'eventsCode', 'eventsTime', 'eventsChannel'].map((key) => <th className="p-2" key={key}>{t(key)}</th>)}</tr></thead>
           <tbody>{visible.map((event, index) => <tr className="border-b" key={`${event.timestamp}-${index}`}>
-            <td className="p-2">{event.playerName ?? '—'}</td><td className="p-2 whitespace-pre-wrap">{event.message}</td><td className="p-2">{event.code}</td><td className="p-2 whitespace-nowrap">{new Date(event.timestamp).toLocaleString()}</td><td className="p-2">{event.channel}</td>
+            <td className="p-2">{event.playerName ?? '—'}</td>
+            <td className="p-2 whitespace-pre-wrap"><RichText text={event.message} /></td>
+            <td className="p-2">{event.code}</td><td className="p-2 whitespace-nowrap">{new Date(event.timestamp).toLocaleString()}</td><td className="p-2">{event.channel}</td>
           </tr>)}</tbody>
         </table>}
       </div>

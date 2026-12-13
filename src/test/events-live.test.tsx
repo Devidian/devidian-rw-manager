@@ -14,10 +14,10 @@ function activate() {
   ] });
   return sent;
 }
-function event(serverId: string, index: number, plugin = 'plugin A', channel = 'default') {
+function event(serverId: string, index: number, plugin = 'plugin A', channel = 'default', message = `event-${index}`) {
   dispatchEventsMessage({ type: 'events.event', schemaVersion: 1, serverId,
     event: { playerId: null, playerName: null, plugin, channel,
-      timestamp: new Date(1700000000000 + index * 1000).toISOString(), message: `event-${index}`, code: 'TEST' } });
+      timestamp: new Date(1700000000000 + index * 1000).toISOString(), message, code: 'TEST' } });
 }
 function Count({ id }: { id: string }) {
   const state = useServerEvents(id);
@@ -26,6 +26,26 @@ function Count({ id }: { id: string }) {
 
 describe('session live events', () => {
   afterEach(() => { bindEventsSocket(undefined); configureEventsSession(); });
+  it('renders Rising World formatting in the message cell while keeping other markup inert', () => {
+    activate();
+    const formatted = '<color=#00FFFF><b>Claim created</b><color><br><u>Details</u>';
+    const plain = '  Plain text\nwith a second line';
+    const malformed = 'Readable </b> <color=';
+    const unsupported = '<img src="x" onerror="alert(1)"><script>alert(1)</script><a href="javascript:void(0)">Link</a>';
+    event('a', 1, 'plugin A', 'default', formatted);
+    event('a', 2, 'plugin A', 'default', plain);
+    event('a', 3, 'plugin A', 'default', malformed);
+    event('a', 4, 'plugin A', 'default', unsupported);
+    const { container } = render(<EventsTab serverId="a" />);
+    const formattedCell = screen.getByText('Claim created').closest('td');
+    expect(formattedCell?.querySelector('strong')?.parentElement).toHaveStyle({ color: '#00FFFF' });
+    expect(formattedCell?.querySelector('br')).toBeInTheDocument();
+    expect(formattedCell?.querySelector('u')).toHaveTextContent('Details');
+    expect(screen.getByText('Plain text with a second line').textContent).toBe(plain);
+    expect(screen.getByText(malformed)).toBeInTheDocument();
+    expect(screen.getByText(unsupported)).toBeInTheDocument();
+    expect(container.querySelector('img, script, a, [onerror]')).toBeNull();
+  });
   it('watches once, retains events across tab visits and filters by source', () => {
     const sent = activate();
     expect(sent.map((item) => JSON.parse(item))).toEqual([{ type: 'events.watch', schemaVersion: 1 }]);

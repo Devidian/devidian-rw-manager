@@ -163,7 +163,11 @@ function ChatSession({ baseUrl, serverId, view = 'detail', token }: ChatProps & 
       : 'space-y-4 rounded-lg border border-border bg-card p-4 text-card-foreground'} aria-label={t('advancedChat.title')}>
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">{t('advancedChat.title')}</h2>
-        {view === 'detail' && <Button asChild size="sm" variant="outline"><Link to={scopedPath}>{t('advancedChat.standalone')}</Link></Button>}
+        {view === 'detail' && (
+          <Button asChild size="sm" variant="outline">
+            <Link to={scopedPath} target="_blank" rel="noopener noreferrer">{t('advancedChat.standalone')}</Link>
+          </Button>
+        )}
       </header>
       {status !== 'authorized' || !player ? (
         <div className="space-y-3">
