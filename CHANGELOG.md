@@ -37,6 +37,13 @@
 * use periodic REST player refresh only while live updates are unavailable
 * resume `/live` polling only while the server-status WebSocket is unavailable
 
+## [1.16.1](https://github.com/Devidian/devidian-rw-manager/compare/rw-manager-v1.16.0...rw-manager-v1.16.1) (2026-12-18)
+
+
+### Fixed
+
+* patch Vite, cross-spawn and proxy-addr security advisories ([7e74a4f](https://github.com/Devidian/devidian-rw-manager/commit/7e74a4fda3b63e2038f2666b05cb33e5f39e42ee))
+
 ## [1.16.0](https://github.com/Devidian/devidian-rw-manager/compare/rw-manager-v1.15.0...rw-manager-v1.16.0) (2026-12-13)
 
 
