@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
 import { useStorageMode } from '@/context/StorageModeContext';
 import { parseMapResponse } from '@/hooks/useAdminMapping';
+import { useServerGallery } from '@/hooks/useServerGallery';
 import { useMapLayers } from '@/hooks/useMapLayers';
 import type { ServerMapResponse } from '@/types/adminMapping';
 
@@ -20,6 +21,7 @@ export default function EmbeddedMapPage() {
   const { t } = useTranslation();
   const { fixedBackendUrl } = useStorageMode();
   const { hasAuthService, isAdmin, isAuthenticated, loginWithSteam } = useAuth();
+  const gallery = useServerGallery(fixedBackendUrl ?? undefined, serverId);
   const [map, setMap] = useState<ServerMapResponse>({ available: false });
   const [loading, setLoading] = useState(true);
 
@@ -71,7 +73,9 @@ export default function EmbeddedMapPage() {
       <AdminMapTab
         apiBaseUrl={fixedBackendUrl}
         apiPath={DATA_API_PATH}
+        key={JSON.stringify([fixedBackendUrl, serverId, metadata.worldKey])}
         serverId={metadata.serverId}
+        galleryEndpoint={gallery.mapLayerAvailable ? gallery.endpoint : undefined}
         metadata={metadata}
         mapLayers={mapLayers}
         isAdmin={isAdmin}

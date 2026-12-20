@@ -553,5 +553,17 @@
       "manager_consent": "Manager permission is required.",
       "membership": "The game server could not verify your membership."
     }
+  },
+  "gallery": {
+    "label": "Gallery",
+    "untitled": "Untitled screenshot",
+    "loading": "Loading gallery…",
+    "unavailable": "The gallery is unavailable.",
+    "empty": "No screenshots have been published.",
+    "loadMore": "Load more",
+    "imageUnavailable": "This image is unavailable.",
+    "showOnMap": "Show on map",
+    "cluster_other": "{{count}} screenshots",
+    "coordinates": "X: {{x}}, Y: {{y}}, Z: {{z}}"
   }
 }

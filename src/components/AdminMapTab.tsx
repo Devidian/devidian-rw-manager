@@ -9,7 +9,6 @@ import {
 import {
   CRS,
   DivIcon,
-  DomEvent,
   TileLayer,
   Util,
   latLngBounds,
@@ -17,7 +16,6 @@ import {
   type LatLngBounds,
   type Map as LeafletMap,
 } from 'leaflet';
-import { createPortal } from 'react-dom';
 import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CircleMarker,
@@ -66,6 +64,12 @@ import {
 } from '@/components/ui/table';
 import { mapServerBase } from '@/hooks/useMapLayers';
 import type { MapLayersState } from '@/hooks/useMapLayers';
+import { useGalleryMapImages } from '@/hooks/useServerGallery';
+import { GalleryMapFocus, GalleryMapLayer } from '@/components/GalleryMapLayer';
+import { GalleryViewer } from '@/components/ServerGallery';
+import { MapMarkerButton } from '@/components/MapMarkerButton';
+import { groupMapMarkers } from '@/lib/mapMarkerGroups';
+import type { GalleryImage } from '@/lib/gallery';
 import { MarketplaceOffersDialog } from '@/components/MarketplaceOffers';
 export { MarketplaceOffersTable } from '@/components/MarketplaceOffers';
 import { cn } from '@/lib/utils';
@@ -105,6 +109,8 @@ export function AdminMapTab({
   mapControls,
   embeddedMapHref,
   fullViewport = false,
+  galleryEndpoint,
+  galleryFocus,
 }: {
   apiBaseUrl: string;
   serverId?: string;
@@ -118,6 +124,8 @@ export function AdminMapTab({
   mapControls?: ReactNode;
   embeddedMapHref?: string;
   fullViewport?: boolean;
+  galleryEndpoint?: string;
+  galleryFocus?: GalleryImage;
 }) {
   const { t } = useTranslation();
   const {
@@ -148,6 +156,17 @@ export function AdminMapTab({
   const [offersClaim, setOffersClaim] = useState<MapClaim | null>(null);
   const [marketCriers, setMarketCriers] = useState<MapNpcMarket[]>([]);
   const [shopTraders, setShopTraders] = useState<MapNpcMarket[]>([]);
+  const [galleryVisible, setGalleryVisible] = useState(!!galleryFocus);
+  const [selectedGalleryIds, setSelectedGalleryIds] = useState<string[]>([]);
+  const showGallery = !!galleryEndpoint && galleryVisible;
+  const gallery = useGalleryMapImages(showGallery ? galleryEndpoint : undefined, metadata.worldKey);
+  const selectedGalleryImages = useMemo(() => {
+    const byId = new Map(gallery?.images.map((image) => [image.id, image]));
+    return selectedGalleryIds.flatMap((id) => {
+      const image = byId.get(id);
+      return image ? [image] : [];
+    });
+  }, [gallery, selectedGalleryIds]);
   const [selectedMarkets, setSelectedMarkets] = useState<MapNpcMarket[]>([]);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const tileUrl = resolveTileUrl(metadata.tileUrl, tileBaseUrl);
@@ -346,6 +365,10 @@ export function AdminMapTab({
               <LayerToggle label={t('mapLayerShopTraders')} checked={visible.shopTraders} disabled={!capabilities?.shopTraders}
                 onChange={(checked) => setVisible((value) => ({ ...value, shopTraders: checked }))} />
               </>}
+              {galleryEndpoint && <LayerToggle label={t('gallery.label')} checked={galleryVisible}
+                onChange={(checked) => { setGalleryVisible(checked); setSelectedGalleryIds([]); }} />}
+              {showGallery && !gallery?.ready && <span role="status">{t('gallery.loading')}</span>}
+              {showGallery && gallery?.unavailable && <span role="status">{t('gallery.unavailable')}</span>}
               {error && <span className="text-destructive">{t('mapLayerError')}</span>}
             </div>
           </div>}
@@ -396,6 +419,10 @@ export function AdminMapTab({
               refreshEnabled={visible.autoRefresh}
               overlay
             />
+          )}
+          {showGallery && galleryFocus && <GalleryMapFocus image={galleryFocus} nativeTileSizeBlocks={nativeTileSizeBlocks} />}
+          {showGallery && gallery && (
+            <GalleryMapLayer images={gallery.images} nativeTileSizeBlocks={nativeTileSizeBlocks} onOpen={setSelectedGalleryIds} />
           )}
           <MapCoordinatesOverlay nativeTileSizeBlocks={nativeTileSizeBlocks} />
           {visible.sectors && capabilities && (
@@ -450,6 +477,14 @@ export function AdminMapTab({
           if (!open) setOffersClaim(null);
         }}
       />
+      {showGallery && galleryEndpoint && selectedGalleryImages.length > 0 && (
+        <GalleryViewer
+          endpoint={galleryEndpoint}
+          images={selectedGalleryImages}
+          portalContainer={expanded ? containerRef.current : null}
+          onClose={() => setSelectedGalleryIds([])}
+        />
+      )}
       <NpcMarketsDialog
         markets={isAuthenticated && (showMarketCriers || showShopTraders) ? selectedMarkets : []}
         portalContainer={expanded ? containerRef.current : null}
@@ -864,22 +899,11 @@ function NpcMarketLayer({ criers, traders, nativeTileSizeBlocks, onOpen }: {
 }) {
   const [zoom, setZoom] = useState<number | undefined>(undefined);
   const map = useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
-  const groups: Array<{
-    position: ReturnType<typeof playerToMapPosition>;
-    point: ReturnType<LeafletMap['project']>;
-    members: Array<{ market: MapNpcMarket; kind: 'crier' | 'trader' }>;
-  }> = [];
-
-  for (const [kind, markets] of [['crier', criers], ['trader', traders]] as const) {
-    for (const market of markets) {
-      const position = playerToMapPosition(market, nativeTileSizeBlocks);
-      const point = map.project(position, zoom);
-      const group = groups.find((entry) =>
-        Math.abs(entry.point.x - point.x) < 18 && Math.abs(entry.point.y - point.y) < 18);
-      if (group) group.members.push({ market, kind });
-      else groups.push({ position, point, members: [{ market, kind }] });
-    }
-  }
+  const markets = [
+    ...criers.map((market) => ({ market, kind: 'crier' as const })),
+    ...traders.map((market) => ({ market, kind: 'trader' as const })),
+  ];
+  const groups = groupMapMarkers(markets, ({ market }) => market, map, zoom, nativeTileSizeBlocks);
 
   return groups.map(({ position, members }) => {
     const label = members.map(({ market }) => market.name).join(' · ');
@@ -888,51 +912,18 @@ function NpcMarketLayer({ criers, traders, nativeTileSizeBlocks, onOpen }: {
       ? `linear-gradient(90deg, ${colors.crier} 50%, ${colors.trader} 50%)`
       : colors[members[0].kind];
     return (
-      <NpcMarketMarker
+      <MapMarkerButton
         key={members.map(({ market, kind }) => `${kind}:${market.id}`).join('|')}
         position={position}
         label={label}
         background={background}
-        count={members.length}
+        size={18}
         onOpen={() => onOpen(members.map(({ market }) => market))}
-      />
+      >
+        {members.length > 1 ? members.length : ''}
+      </MapMarkerButton>
     );
   });
-}
-
-function NpcMarketMarker({ position, label, background, count, onOpen }: {
-  position: ReturnType<typeof playerToMapPosition>;
-  label: string;
-  background: string;
-  count: number;
-  onOpen: () => void;
-}) {
-  const { host, icon } = useMemo(() => {
-    const host = document.createElement('div');
-    // Leaflet otherwise starts dragging on mousedown and may discard the click.
-    DomEvent.disableClickPropagation(host);
-    return { host, icon: new DivIcon({
-      className: 'npc-market-marker',
-      html: host,
-      iconSize: [18, 18],
-      iconAnchor: [9, 9],
-    }) };
-  }, []);
-
-  return (
-    <>
-      <Marker position={position} icon={icon} zIndexOffset={1000} interactive={false} keyboard={false} />
-      {createPortal(
-        <button type="button" title={label} aria-label={label}
-          className="pointer-events-auto grid size-[18px] cursor-pointer place-items-center border-2 border-white p-0 font-sans text-[10px] font-bold leading-none text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-          style={{ background }}
-          onClick={onOpen}>
-          {count > 1 ? count : ''}
-        </button>,
-        host,
-      )}
-    </>
-  );
 }
 
 function NpcMarketsDialog({ markets, portalContainer, onClose }: {

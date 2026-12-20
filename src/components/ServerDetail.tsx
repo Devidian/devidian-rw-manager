@@ -23,7 +23,7 @@ import {
   Search, Loader2, WifiOff, HardDrive, Globe, Shield,
   Clock, Monitor, Sword, Heart, Star, ExternalLink, Settings, Pencil,
   ArrowUp, ArrowDown,
-  Map as MapIcon, Plug, BarChart3, Drumstick, Droplets, Store, ScrollText,
+  Map as MapIcon, Camera, Plug, BarChart3, Drumstick, Droplets, Store, ScrollText,
 } from 'lucide-react';
 import { useDatabasePlayers } from '@/hooks/useDatabasePlayers';
 import { PlayerNameLink } from '@/components/PlayerNameLink';
@@ -47,6 +47,9 @@ import {
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useAdminMapping } from '@/hooks/useAdminMapping';
 import { useMapLayers } from '@/hooks/useMapLayers';
+import { ServerGallery } from '@/components/ServerGallery';
+import { useServerGallery } from '@/hooks/useServerGallery';
+import type { GalleryImage } from '@/lib/gallery';
 import { AdminMapTab } from '@/components/AdminMapTab';
 import { GlobalMarketplaceTab } from '@/components/GlobalMarketplaceTab';
 import { PluginsTab } from '@/components/PluginsTab';
@@ -782,6 +785,8 @@ export function ServerDetail({ server, onRefresh }: ServerDetailProps) {
     return () => { active = false; window.clearInterval(timer); };
   }, [managerApiUrl, server?.id, chatKey]);
   const [activeTab, setActiveTab] = useState('overview');
+  const gallery = useServerGallery(managerApiUrl, server?.id);
+  const [galleryFocus, setGalleryFocus] = useState<{ endpoint: string; image: GalleryImage }>();
   const [bossesCapability, setBossesCapability] = useState<{ serverId: string; baseUrl: string; userId: string; available: boolean; nameGroups: boolean } | null>(null);
   const bossesAvailable = !!server?.id && !!managerApiUrl && bossesCapability?.serverId === server.id && bossesCapability.baseUrl === managerApiUrl && bossesCapability.userId === user?.id && bossesCapability.available;
   const [bossDraftServer, setBossDraftServer] = useState<string | null>(null);
@@ -792,7 +797,9 @@ export function ServerDetail({ server, onRefresh }: ServerDetailProps) {
   }, [server?.id]);
   const eventState = useServerEvents(server?.id ?? '');
   const eventsAvailable = isAuthenticated && eventState.available;
-  const selectedTab = (activeTab === 'events' && !eventsAvailable) || (activeTab === 'bosses' && !bossesAvailable && !bossesDirty) ? 'overview' : activeTab;
+  const selectedTab = (activeTab === 'events' && !eventsAvailable)
+    || (activeTab === 'bosses' && !bossesAvailable && !bossesDirty)
+    || (activeTab === 'gallery' && !gallery.available) ? 'overview' : activeTab;
   const [blockedPending, setBlockedPending] = useState(false);
   const canEdit = false;
   const showPublicFlag = mode === 'fixed' || mode === 'backend';
@@ -980,7 +987,12 @@ export function ServerDetail({ server, onRefresh }: ServerDetailProps) {
         ))}
       </div>
 
-      <Tabs value={selectedTab} onValueChange={value => { if (activeTab !== 'bosses' || !bossesDirty || window.confirm(t('bossEditor.unsaved'))) setActiveTab(value); }}>
+      <Tabs value={selectedTab} onValueChange={(value) => {
+        if (activeTab !== 'bosses' || !bossesDirty || window.confirm(t('bossEditor.unsaved'))) {
+          setGalleryFocus(undefined);
+          setActiveTab(value);
+        }
+      }}>
         <TabsList className="bg-muted/30 border border-border">
           <TabsTrigger value="overview" className="gap-2 data-[state=active]:bg-muted">
             <Globe className="h-4 w-4" />
@@ -1000,6 +1012,11 @@ export function ServerDetail({ server, onRefresh }: ServerDetailProps) {
           {managerApiUrl && (chatAvailable || activeTab === 'advanced-chat') && (
             <TabsTrigger value="advanced-chat" className="gap-2 data-[state=active]:bg-muted">
               {t('advancedChat.title')}
+            </TabsTrigger>
+          )}
+          {gallery.available && (
+            <TabsTrigger value="gallery" className="gap-2 data-[state=active]:bg-muted">
+              <Camera className="h-4 w-4" /> {t('gallery.label')}
             </TabsTrigger>
           )}
           {hasBackend && adminMapping.map.available && (
@@ -1119,9 +1136,25 @@ export function ServerDetail({ server, onRefresh }: ServerDetailProps) {
           {activeTab === 'statistics' && <ServerStatisticsTab server={server} />}
         </TabsContent>
 
+        {gallery.available && gallery.endpoint && (
+          <TabsContent value="gallery" className="mt-4">
+            <ServerGallery
+              key={gallery.endpoint}
+              endpoint={gallery.endpoint}
+              onShowOnMap={gallery.mapLayerAvailable && mapMetadata ? (image) => {
+                if (!gallery.endpoint) return;
+                setGalleryFocus({ endpoint: gallery.endpoint, image });
+                setActiveTab('admin-map');
+              } : undefined}
+            />
+          </TabsContent>
+        )}
         {hasBackend && adminMapping.map.available && (
           <TabsContent value="admin-map" className="mt-4">
             <AdminMapTab
+              key={JSON.stringify([managerApiUrl, server.id, adminMapping.map.metadata.worldKey])}
+              galleryEndpoint={gallery.mapLayerAvailable ? gallery.endpoint : undefined}
+              galleryFocus={galleryFocus?.endpoint === gallery.endpoint ? galleryFocus?.image : undefined}
               apiBaseUrl={managerApiUrl!}
               serverId={mapServerId}
               metadata={adminMapping.map.metadata}

@@ -553,5 +553,17 @@
       "manager_consent": "Die Manager-Freigabe ist erforderlich.",
       "membership": "Der Spielserver konnte deine Mitgliedschaft nicht verifizieren."
     }
+  },
+  "gallery": {
+    "label": "Galerie",
+    "untitled": "Screenshot ohne Titel",
+    "loading": "Galerie wird geladen …",
+    "unavailable": "Die Galerie ist nicht verfügbar.",
+    "empty": "Es wurden noch keine Screenshots veröffentlicht.",
+    "loadMore": "Weitere laden",
+    "imageUnavailable": "Dieses Bild ist nicht verfügbar.",
+    "showOnMap": "Auf Karte anzeigen",
+    "cluster_other": "{{count}} Screenshots",
+    "coordinates": "X: {{x}}, Y: {{y}}, Z: {{z}}"
   }
 }
