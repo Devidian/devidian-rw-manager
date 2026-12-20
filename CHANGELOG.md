@@ -37,6 +37,13 @@
 * use periodic REST player refresh only while live updates are unavailable
 * resume `/live` polling only while the server-status WebSocket is unavailable
 
+## [1.18.0](https://github.com/Devidian/devidian-rw-manager/compare/rw-manager-v1.17.0...rw-manager-v1.18.0) (2026-12-20)
+
+
+### Added
+
+* browse and refresh the cross-server gallery with rich server names and map links ([989dd24](https://github.com/Devidian/devidian-rw-manager/commit/989dd245c2fc2be126994e24824ae9711d378330))
+
 ## [1.17.0](https://github.com/Devidian/devidian-rw-manager/compare/rw-manager-v1.16.1...rw-manager-v1.17.0) (2026-12-20)
 
 
