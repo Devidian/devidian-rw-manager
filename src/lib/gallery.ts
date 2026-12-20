@@ -42,3 +42,29 @@ export async function fetchGallery(endpoint: string, offset: number, limit: numb
 export function mergeGalleryItems(current: GalleryImage[], incoming: GalleryImage[]): GalleryImage[] {
   return Array.from(new Map([...current, ...incoming].map((image) => [image.id, image])).values());
 }
+
+const sample = z.object({
+  serverId: z.string().min(1),
+  serverName: z.string().min(1),
+  image: galleryImage,
+  mapLayerAvailable: z.boolean().optional(),
+});
+export type GallerySample = { serverId: string; serverName: string; mapLayerAvailable?: boolean; image: GalleryImage };
+
+export async function fetchSamples(baseUrl: string, previous: GallerySample[], signal: AbortSignal) {
+  const response = await fetch(`${baseUrl.replace(/\/+$/, '')}/api/data/gallery/random`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ previous: previous.map(({ serverId, image }) => ({ serverId, imageId: image.id })) }),
+    cache: 'no-store',
+    signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)]),
+  });
+  if (!response.ok) throw new Error('Gallery unavailable');
+  const { items } = z.object({ items: z.array(z.unknown()) }).parse(await response.json());
+  const samples = new Map<string, GallerySample>();
+  for (const item of items) {
+    const parsed = sample.safeParse(item);
+    if (parsed.success) samples.set(parsed.data.serverId, parsed.data as GallerySample);
+  }
+  return [...samples.values()];
+}

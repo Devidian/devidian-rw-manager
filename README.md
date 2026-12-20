@@ -169,3 +169,7 @@ The Bosses editor supports collapsible groups, capability-gated name groups, and
 
 For servers with OZ Advanced Chat enabled, use the Server Chat tab and the standalone or embedded chat routes. Each view uses Steam authentication and the same Manager WebSocket permissions.
 Advanced Chat accepts an optional plain-text `originIndicator` on version 1 messages. An empty string hides the message icon. Missing or invalid values keep the legacy origin display.
+
+### Cross-server gallery
+
+The public Gallery navigation entry opens `/gallery`. The Manager backend must support `POST /api/data/gallery/random`. Refresh sends previous image IDs and keeps singleton galleries visible. Server links open `/server/:id?tab=gallery`. Map focus additionally resolves the image ID against the current published layer. The [mobile audit](docs/active/mobile-audit.md) records remaining layout work.

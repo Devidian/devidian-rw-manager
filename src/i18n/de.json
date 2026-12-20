@@ -555,6 +555,9 @@
     }
   },
   "gallery": {
+    "refresh": "Aktualisieren",
+    "refreshing": "Bilder werden aktualisiert …",
+    "origin": "Zur Galerie von {{server}}",
     "label": "Galerie",
     "untitled": "Screenshot ohne Titel",
     "loading": "Galerie wird geladen …",

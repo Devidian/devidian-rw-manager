@@ -47,8 +47,9 @@ describe('app sidebar', () => {
     authState.signedIn = false;
     render(<MemoryRouter><SidebarProvider><AppSidebar servers={[]} onlinePlayerCount={0} /></SidebarProvider></MemoryRouter>);
     expect(screen.getAllByRole('link').map(link => link.textContent)).toEqual([
-      'dashboard', 'serverList', 'statistics', 'playerList', 'globalIntercomChat', 'participation.title', 'ozPluginPortal',
+      'dashboard', 'gallery.label', 'serverList', 'statistics', 'playerList', 'globalIntercomChat', 'participation.title', 'ozPluginPortal',
     ]);
+    expect(screen.getByRole('link', { name: 'gallery.label' })).toHaveAttribute('href', '/gallery');
     for (const name of ['dashboard', 'playerList', 'globalIntercomChat']) {
       const entry = screen.getByRole('link', { name });
       expect(entry).toHaveAttribute('aria-disabled', 'true');
@@ -61,7 +62,7 @@ describe('app sidebar', () => {
     authState.superAdmin = true;
     render(<MemoryRouter><SidebarProvider><AppSidebar servers={[]} onlinePlayerCount={0} /></SidebarProvider></MemoryRouter>);
     expect(screen.getAllByRole('link').map(link => link.textContent)).toEqual([
-      'dashboard', 'serverList', 'statistics', 'playerList', 'globalIntercomChat', 'participation.title', 'ozPluginPortal',
+      'dashboard', 'gallery.label', 'serverList', 'statistics', 'playerList', 'globalIntercomChat', 'participation.title', 'ozPluginPortal',
       'userManagement', 'serverDuplicates',
     ]);
     expect(screen.getByRole('link', { name: 'dashboard' })).toHaveAttribute('href', '/');

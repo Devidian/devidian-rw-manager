@@ -1,0 +1,16 @@
+/* The Manager shell currently defines only a dark palette. Scope the
+   system light preference to the gallery and its portalled viewer. */
+@media (prefers-color-scheme: light) {
+  .gallery-surface {
+    --background: 38 32% 96%;
+    --foreground: 25 20% 14%;
+    --card: 40 30% 99%;
+    --primary: 28 72% 29%;
+    --muted: 38 20% 89%;
+    --muted-foreground: 25 12% 33%;
+    --accent: 140 20% 88%;
+    --accent-foreground: 140 20% 16%;
+    --border: 32 15% 72%;
+    --input: 32 15% 60%;
+  }
+}

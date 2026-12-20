@@ -40,14 +40,7 @@ export function ServerGallery({ endpoint, onShowOnMap }: {
       {!images.length && state === 'ready' && <p role="status">{t('gallery.empty')}</p>}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {images.map((image) => (
-          <button key={image.id} type="button" className="overflow-hidden rounded-lg border bg-card text-left hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
-            onClick={() => setSelectedId(image.id)}>
-            <GalleryPicture endpoint={endpoint} image={image} variant="thumbnail" />
-            <div className="space-y-1 p-3">
-              <p className="truncate font-medium">{image.title || t('gallery.untitled')}</p>
-              <p className="text-sm text-muted-foreground"><GalleryDate image={image} /></p>
-            </div>
-          </button>
+          <GalleryCard key={image.id} endpoint={endpoint} image={image} onOpen={() => setSelectedId(image.id)} />
         ))}
       </div>
       {state === 'loading' && <p role="status">{t('gallery.loading')}</p>}
@@ -63,8 +56,27 @@ export function ServerGallery({ endpoint, onShowOnMap }: {
   );
 }
 
-export function GalleryViewer({ endpoint, images, onClose, portalContainer, onShowOnMap }: {
+export function GalleryCard({ endpoint, image, onOpen }: {
   endpoint: string;
+  image: GalleryImage;
+  onOpen: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <button type="button" className="overflow-hidden rounded-lg border bg-card text-left hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+      onClick={onOpen}>
+      <GalleryPicture endpoint={endpoint} image={image} variant="thumbnail" />
+      <div className="space-y-1 p-3">
+        <p className="truncate font-medium">{image.title || t('gallery.untitled')}</p>
+        <p className="text-sm text-muted-foreground"><GalleryDate image={image} /></p>
+      </div>
+    </button>
+  );
+}
+
+export function GalleryViewer({ origin, endpoint, images, onClose, portalContainer, onShowOnMap }: {
+  endpoint: string;
+  origin?: React.ReactNode;
   images: GalleryImage[];
   onClose: () => void;
   portalContainer?: HTMLElement | null;
@@ -78,9 +90,10 @@ export function GalleryViewer({ endpoint, images, onClose, portalContainer, onSh
     value.toLocaleString(i18n.resolvedLanguage, { maximumFractionDigits: 2 }));
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent portalContainer={portalContainer} className="max-h-[94dvh] w-[96vw] max-w-5xl overflow-y-auto">
+      <DialogContent portalContainer={portalContainer} className={`${origin ? 'gallery-surface text-foreground' : ''} max-h-[94dvh] w-[96vw] max-w-5xl overflow-y-auto`}>
         <DialogHeader>
           <DialogTitle className="break-words pr-6">{active.title || t('gallery.untitled')}</DialogTitle>
+          {origin}
           <DialogDescription>
             <GalleryDate image={active} />
             {' · '}{t('gallery.coordinates', { x: coordinates[0], y: coordinates[1], z: coordinates[2] })}

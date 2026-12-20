@@ -76,6 +76,8 @@ import {
 } from 'recharts';
 
 interface ServerDetailProps {
+  openGallery?: boolean;
+  focusImageId?: string;
   server: ServerWithStatus | undefined;
   onRefresh: () => void;
 }
@@ -762,7 +764,7 @@ function ServerStatisticsTab({ server }: { server: ServerConfig }) {
   );
 }
 
-export function ServerDetail({ server, onRefresh }: ServerDetailProps) {
+export function ServerDetail({ openGallery, focusImageId, server, onRefresh }: ServerDetailProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { updateServer, setServerBlocked } = useServerContext();
@@ -784,7 +786,7 @@ export function ServerDetail({ server, onRefresh }: ServerDetailProps) {
     const timer = window.setInterval(check, 8000);
     return () => { active = false; window.clearInterval(timer); };
   }, [managerApiUrl, server?.id, chatKey]);
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState(openGallery ? (focusImageId ? 'gallery-map' : 'gallery') : 'overview');
   const gallery = useServerGallery(managerApiUrl, server?.id);
   const [galleryFocus, setGalleryFocus] = useState<{ endpoint: string; image: GalleryImage }>();
   const [bossesCapability, setBossesCapability] = useState<{ serverId: string; baseUrl: string; userId: string; available: boolean; nameGroups: boolean } | null>(null);
@@ -797,7 +799,7 @@ export function ServerDetail({ server, onRefresh }: ServerDetailProps) {
   }, [server?.id]);
   const eventState = useServerEvents(server?.id ?? '');
   const eventsAvailable = isAuthenticated && eventState.available;
-  const selectedTab = (activeTab === 'events' && !eventsAvailable)
+  const availableTab = (activeTab === 'events' && !eventsAvailable)
     || (activeTab === 'bosses' && !bossesAvailable && !bossesDirty)
     || (activeTab === 'gallery' && !gallery.available) ? 'overview' : activeTab;
   const [blockedPending, setBlockedPending] = useState(false);
@@ -808,6 +810,9 @@ export function ServerDetail({ server, onRefresh }: ServerDetailProps) {
   const databasePlayers = useDatabasePlayers();
   const fetchDatabasePlayers = databasePlayers.fetchPlayers;
   const mapMetadata = adminMapping.map.available ? adminMapping.map.metadata : undefined;
+  const selectedTab = activeTab === 'gallery-map'
+    ? (gallery.mapLayerAvailable && mapMetadata ? 'admin-map' : gallery.available ? 'gallery' : 'overview')
+    : availableTab;
   const mapServerId = mapMetadata?.serverId || server?.id;
   const mapLayers = useMapLayers(
     mapMetadata && managerApiUrl ? managerApiUrl : '',
@@ -1154,6 +1159,7 @@ export function ServerDetail({ server, onRefresh }: ServerDetailProps) {
             <AdminMapTab
               key={JSON.stringify([managerApiUrl, server.id, adminMapping.map.metadata.worldKey])}
               galleryEndpoint={gallery.mapLayerAvailable ? gallery.endpoint : undefined}
+              focusImageId={activeTab === 'gallery-map' ? focusImageId : undefined}
               galleryFocus={galleryFocus?.endpoint === gallery.endpoint ? galleryFocus?.image : undefined}
               apiBaseUrl={managerApiUrl!}
               serverId={mapServerId}

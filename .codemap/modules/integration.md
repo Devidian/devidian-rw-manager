@@ -17,6 +17,7 @@ Client storage, API and live-event integration. Backend owns the corresponding s
 - [Game definitions](../../src/lib/gameDefinitions.ts) and [definition selection](../../src/components/DefinitionSelect.tsx) provide authenticated item, NPC and clothing retrieval and searchable equipment selection for the [Bosses editor](../../src/components/BossesTab.tsx), which gates name-group editing by server capability and preserves draft revisions.
 
 - [Server Gallery API](../../src/lib/gallery.ts) reads paginated public metadata and builds Manager image URLs. [Availability](../../src/hooks/useServerGallery.ts) gates the Gallery tab and guest map layer. [Thumbnail loading](../../src/hooks/useGalleryThumbnail.ts) limits concurrent requests and cancels them when the image leaves the page. [Tests](../../src/test/server-gallery.test.tsx) cover image loading and cluster selection.
+- `fetchSamples` sends prior server/image pairs to `POST /api/data/gallery/random` and validates each returned card independently.
 - The [shared Advanced Chat view](../../src/components/AdvancedChat.tsx) handles authenticated subscriptions in server detail and the [standalone and embed routes](../../src/pages/AdvancedChatPage.tsx).
 - [Chat metadata](../../src/components/ChatMetadata.tsx) displays origin and language using tooltips and bundled flag assets.
 

@@ -555,6 +555,9 @@
     }
   },
   "gallery": {
+    "refresh": "Refresh",
+    "refreshing": "Refreshing images…",
+    "origin": "Open gallery for {{server}}",
     "label": "Gallery",
     "untitled": "Untitled screenshot",
     "loading": "Loading gallery…",

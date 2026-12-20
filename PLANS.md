@@ -1,5 +1,8 @@
 # PLANS.md
 
+- [x] Review mobile layouts and record the [prioritized audit](docs/active/mobile-audit.md).
+- [x] Add guest cross-server gallery cards, map focus and server gallery links.
+- [ ] Verify paired multi-server rotation and revocation against live services.
 - [x] Add a bilingual participation page, contact-server approval on the dashboard and a DBID column in database players.
 - [ ] Confirm signed-in contact and database-player views on V30.
 

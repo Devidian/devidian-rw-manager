@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useServerContext } from '@/context/ServerContext';
 import { useStorageMode } from '@/context/StorageModeContext';
 import { resolveServerId } from '@/lib/serverDuplicateApi';
@@ -7,6 +7,7 @@ import { ServerDetail } from '@/components/ServerDetail';
 
 export default function ServerDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const [params] = useSearchParams();
   const navigate = useNavigate();
   const { fixedBackendUrl } = useStorageMode();
   const { serverList, refreshOne } = useServerContext();
@@ -24,6 +25,9 @@ export default function ServerDetailPage() {
 
   return (
     <ServerDetail
+      key={JSON.stringify([id, params.get('tab'), params.get('focus')])}
+      focusImageId={params.get('focus') ?? undefined}
+      openGallery={params.get('tab') === 'gallery'}
       server={server}
       onRefresh={() => id && refreshOne(id)}
     />

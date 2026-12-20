@@ -111,6 +111,7 @@ export function AdminMapTab({
   fullViewport = false,
   galleryEndpoint,
   galleryFocus,
+  focusImageId,
 }: {
   apiBaseUrl: string;
   serverId?: string;
@@ -126,6 +127,7 @@ export function AdminMapTab({
   fullViewport?: boolean;
   galleryEndpoint?: string;
   galleryFocus?: GalleryImage;
+  focusImageId?: string;
 }) {
   const { t } = useTranslation();
   const {
@@ -156,10 +158,11 @@ export function AdminMapTab({
   const [offersClaim, setOffersClaim] = useState<MapClaim | null>(null);
   const [marketCriers, setMarketCriers] = useState<MapNpcMarket[]>([]);
   const [shopTraders, setShopTraders] = useState<MapNpcMarket[]>([]);
-  const [galleryVisible, setGalleryVisible] = useState(!!galleryFocus);
+  const [galleryVisible, setGalleryVisible] = useState(!!galleryFocus || !!focusImageId);
   const [selectedGalleryIds, setSelectedGalleryIds] = useState<string[]>([]);
   const showGallery = !!galleryEndpoint && galleryVisible;
   const gallery = useGalleryMapImages(showGallery ? galleryEndpoint : undefined, metadata.worldKey);
+  const focusedImage = galleryFocus ?? (focusImageId ? gallery?.images.find(image => image.id === focusImageId) : undefined);
   const selectedGalleryImages = useMemo(() => {
     const byId = new Map(gallery?.images.map((image) => [image.id, image]));
     return selectedGalleryIds.flatMap((id) => {
@@ -420,7 +423,7 @@ export function AdminMapTab({
               overlay
             />
           )}
-          {showGallery && galleryFocus && <GalleryMapFocus image={galleryFocus} nativeTileSizeBlocks={nativeTileSizeBlocks} />}
+          {showGallery && focusedImage && <GalleryMapFocus image={focusedImage} nativeTileSizeBlocks={nativeTileSizeBlocks} />}
           {showGallery && gallery && (
             <GalleryMapLayer images={gallery.images} nativeTileSizeBlocks={nativeTileSizeBlocks} onOpen={setSelectedGalleryIds} />
           )}

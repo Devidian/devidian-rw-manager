@@ -1,3 +1,4 @@
+import GalleryPage from './pages/GalleryPage';
 import { useState, useEffect, useMemo } from 'react';
 import { Toaster } from '@/components/ui/toaster';
 import { Toaster as Sonner } from '@/components/ui/sonner';
@@ -94,6 +95,7 @@ function Layout() {
             <main className="flex-1 p-6 overflow-auto">
               <Routes>
                 <Route path="/" element={<DashboardRoute />} />
+                <Route path="/gallery" element={<GalleryPage />} />
                 <Route path="/serverliste" element={<ServerListPage />} />
                 <Route path="/teilnehmen" element={<ParticipationPage />} />
                 <Route path="/spielerliste" element={<ProtectedRoute><PlayerListPage onlinePlayers={onlinePlayers} /></ProtectedRoute>} />

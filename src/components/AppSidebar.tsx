@@ -9,7 +9,7 @@ import {
 import { ServerWithStatus } from '@/types/server';
 import { useAuth } from '@/context/AuthContext';
 import { useGlobalIntercom } from '@/context/GlobalIntercomContext';
-import { BarChart3, ExternalLink, LayoutDashboard, Server, Loader2, LogOut, LogIn, User, Users, List, MessageSquare, GitMerge, Handshake, Lock } from 'lucide-react';
+import { Camera, BarChart3, ExternalLink, LayoutDashboard, Server, Loader2, LogOut, LogIn, User, Users, List, MessageSquare, GitMerge, Handshake, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import type { ReactNode } from 'react';
@@ -123,6 +123,7 @@ export function AppSidebar({ servers, onlinePlayerCount }: AppSidebarProps) {
           <SidebarGroupContent>
             <SidebarMenu>
               <NavigationItem to="/" label={t('dashboard')} icon={<LayoutDashboard className="size-4 shrink-0" />} locked={!isAuthenticated} />
+              <NavigationItem to="/gallery" label={t('gallery.label')} icon={<Camera className="size-4 shrink-0" />} />
               <NavigationItem to="/serverliste" label={t('serverList')} icon={<List className="size-4 shrink-0" />} />
               <NavigationItem to="/statistiken" label={t('statistics')} icon={<BarChart3 className="size-4 shrink-0" />} />
               <NavigationItem to="/spielerliste" label={t('playerList')} icon={<Users className="size-4 shrink-0" />} locked={!isAuthenticated} badge={onlinePlayerCount} />
