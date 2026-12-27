@@ -37,6 +37,13 @@
 * use periodic REST player refresh only while live updates are unavailable
 * resume `/live` polling only while the server-status WebSocket is unavailable
 
+## [1.19.0](https://github.com/Devidian/devidian-rw-manager/compare/rw-manager-v1.18.0...rw-manager-v1.19.0) (2026-12-27)
+
+
+### Added
+
+* add mobile server and player cards, responsive detail tabs and light, dark and system themes ([c98994a](https://github.com/Devidian/devidian-rw-manager/commit/c98994ad9427dc736341e0ce6cf67b0855fe4a30))
+
 ## [1.18.0](https://github.com/Devidian/devidian-rw-manager/compare/rw-manager-v1.17.0...rw-manager-v1.18.0) (2026-12-20)
 
 
