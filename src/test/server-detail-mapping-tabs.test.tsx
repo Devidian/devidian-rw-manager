@@ -127,6 +127,7 @@ describe('server detail mapping tabs', () => {
 
   it('orders players, available map, plugins, and configuration tabs', () => {
     render(<ServerDetail server={server()} onRefresh={vi.fn()} />);
+    expect(screen.getByRole("tablist")).toHaveClass("overflow-x-auto", "max-w-full");
 
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       'overview',

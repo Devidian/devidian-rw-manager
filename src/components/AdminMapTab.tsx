@@ -292,11 +292,11 @@ export function AdminMapTab({
   const expanded = displayMode !== 'normal';
 
   const controls = (
-    <div className="pointer-events-none absolute right-3 top-3 z-[1000] flex max-w-[min(24rem,calc(100vw-1.5rem))] flex-col items-end gap-3">
-      <div className="flex flex-col items-end gap-3">
+    <div className="pointer-events-none absolute right-3 top-3 z-[1000] flex max-h-[calc(100%-1.5rem)] max-w-[min(24rem,calc(100%-4.5rem))] flex-col items-end gap-3">
+      <div className="flex shrink-0 flex-wrap justify-end items-center gap-3">
           {mapControls}
           {embeddedMapHref && displayMode === 'normal' && (
-            <Button asChild type="button" variant="outline" size="icon" className="pointer-events-auto bg-background/90 shadow-lg backdrop-blur">
+            <Button asChild type="button" variant="outline" size="icon" className="pointer-events-auto h-11 w-11 bg-background/90 shadow-lg backdrop-blur">
               <a href={embeddedMapHref} target="_blank" rel="noreferrer" aria-label={t('mapOpenEmbedded')} title={t('mapOpenEmbedded')}>
                 <ExternalLink className="h-4 w-4" />
               </a>
@@ -306,7 +306,7 @@ export function AdminMapTab({
             type="button"
             variant="outline"
             size="icon"
-            className="pointer-events-auto bg-background/90 shadow-lg backdrop-blur"
+            className="pointer-events-auto h-11 w-11 bg-background/90 shadow-lg backdrop-blur"
             onClick={() => void handleMapModeClick()}
             aria-label={displayMode === 'normal'
               ? t('mapExpandWindow')
@@ -325,11 +325,11 @@ export function AdminMapTab({
                 ? <MonitorUp className="h-4 w-4" />
                 : <Minimize2 className="h-4 w-4" />}
           </Button>
-          <Button type="button" variant="outline" size="icon" className="pointer-events-auto bg-background/90 shadow-lg" onClick={() => setLayersOpen((value) => !value)} aria-label={t('mapLayers')} title={t('mapLayers')}>
+          <Button type="button" variant="outline" size="icon" className="pointer-events-auto h-11 w-11 bg-background/90 shadow-lg" onClick={() => setLayersOpen((value) => !value)} aria-label={t('mapLayers')} title={t('mapLayers')}>
             <Layers className="h-4 w-4" />
           </Button>
       </div>
-          {layersOpen && <div className="pointer-events-auto w-full rounded-md border border-border bg-background/90 p-3 text-sm shadow-lg backdrop-blur">
+          {layersOpen && <div className="pointer-events-auto min-h-0 overflow-y-auto overscroll-contain w-full rounded-md border border-border bg-background/90 p-3 text-sm shadow-lg backdrop-blur">
             <div className="mb-2 text-xs font-medium text-muted-foreground">{t('mapLayers')}</div>
             <div className="flex flex-col gap-2">
               {satelliteTileUrl && <LayerToggle label={t('mapLayerSatellite')} checked={showSatellite}
@@ -389,10 +389,12 @@ export function AdminMapTab({
     >
       {!expanded && !fullViewport && <p className="text-sm text-muted-foreground">{t('mapCaptureHint')}</p>}
       <div className={cn(
-        'relative isolate h-[65vh] min-h-[420px] overflow-hidden rounded-lg border border-border',
+        'relative isolate h-[min(92dvh,max(65dvh,420px))] overflow-hidden rounded-lg border border-border',
         (expanded || fullViewport) && 'h-[100dvh] min-h-0 flex-1 rounded-none border-0',
       )}>
         <MapContainer
+          // A pending Leaflet zoom transition can outlive the map during route changes.
+          zoomAnimation={false}
           key={mapIdentity}
           crs={CRS.Simple}
           bounds={initialBounds}
@@ -664,7 +666,7 @@ function LayerToggle({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="flex items-center gap-2">
+    <label className="flex min-h-11 items-center gap-2">
       <Checkbox
         checked={checked}
         disabled={disabled}

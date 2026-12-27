@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { ThemeProvider } from "next-themes";
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SidebarProvider } from '@/components/ui/sidebar';
@@ -43,6 +44,31 @@ describe('app sidebar', () => {
     authState.superAdmin = false;
   });
 
+  it.each([false, true])('persists theme choices with signed-in state %s', signedIn => {
+    authState.signedIn = signedIn;
+    const storageKey = 'test-manager-theme';
+    try {
+      render(
+        <ThemeProvider storageKey={storageKey} defaultTheme="dark" attribute="class">
+          <MemoryRouter>
+            <SidebarProvider><AppSidebar servers={[]} onlinePlayerCount={0} /></SidebarProvider>
+          </MemoryRouter>
+        </ThemeProvider>
+      );
+      const select = screen.getByRole('combobox', { name: 'theme.label' });
+      expect(select).toHaveValue('dark');
+      for (const value of ['light', 'dark', 'system']) {
+        fireEvent.change(select, { target: { value } });
+        expect(localStorage.getItem(storageKey)).toBe(value);
+        expect(select).toHaveValue(value);
+      }
+    } finally {
+      localStorage.removeItem(storageKey);
+      document.documentElement.classList.remove('light', 'dark');
+      document.documentElement.style.removeProperty('color-scheme');
+    }
+  });
+
   it('orders guest navigation and keeps login-only destinations disabled', () => {
     authState.signedIn = false;
     render(<MemoryRouter><SidebarProvider><AppSidebar servers={[]} onlinePlayerCount={0} /></SidebarProvider></MemoryRouter>);
@@ -65,6 +91,7 @@ describe('app sidebar', () => {
       'dashboard', 'gallery.label', 'serverList', 'statistics', 'playerList', 'globalIntercomChat', 'participation.title', 'ozPluginPortal',
       'userManagement', 'serverDuplicates',
     ]);
+    expect(screen.getByRole("combobox", { name: "theme.label" })).toHaveValue("dark");
     expect(screen.getByRole('link', { name: 'dashboard' })).toHaveAttribute('href', '/');
     expect(screen.getAllByRole('separator')).toHaveLength(2);
   });

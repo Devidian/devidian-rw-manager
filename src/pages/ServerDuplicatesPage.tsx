@@ -104,7 +104,7 @@ export default function ServerDuplicatesPage() {
             <TableCell className="px-2 break-words">{item.gamemode === 0 ? t('duplicateSurvival') : item.gamemode === 1 ? t('duplicateCreative') : item.gamemode}<span className="block text-muted-foreground">{item.os}</span></TableCell>
             <TableCell className="px-2 break-all">{item.ip}:{item.port}</TableCell>
             <TableCell className="px-2"><span className="block">{t('duplicateSeenFrom')}: {new Date(item.firstSeen).toLocaleString()}</span><span className="block">{t('duplicateSeenTo')}: {new Date(item.lastSeen).toLocaleString()}</span></TableCell>
-            <TableCell className="px-2"><Badge variant="outline" className={item.status === 'online' ? 'border-green-500/50 bg-green-500/15 text-green-400' : item.status === 'offline' ? 'border-red-500/50 bg-red-500/15 text-red-400' : 'text-muted-foreground'}>{t(item.status === 'online' ? 'online' : item.status === 'offline' ? 'offline' : 'unknown')}</Badge></TableCell>
+            <TableCell className="px-2"><Badge variant="outline" className={item.status === 'online' ? 'border-green-500/50 bg-green-500/15 text-[hsl(var(--status-online))]' : item.status === 'offline' ? 'border-red-500/50 bg-red-500/15 text-[hsl(var(--status-offline))]' : 'text-muted-foreground'}>{t(item.status === 'online' ? 'online' : item.status === 'offline' ? 'offline' : 'unknown')}</Badge></TableCell>
             <TableCell className="px-2"><Badge variant={item.strength === 'strong' ? 'default' : 'secondary'}>{t(item.strength === 'strong' ? 'duplicateStrong' : 'duplicatePossible')}</Badge></TableCell>
           </TableRow>)}</TableBody></Table></TableCell></TableRow>}
         </Fragment>;

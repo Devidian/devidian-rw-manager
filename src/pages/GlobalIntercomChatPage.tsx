@@ -50,7 +50,7 @@ export default function GlobalIntercomChatPage() {
   };
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-7rem)] max-w-5xl flex-col gap-4">
+    <div className="mx-auto flex min-h-[calc(100dvh-7rem)] [overflow-wrap:anywhere] max-w-5xl flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-foreground">{t('globalIntercomChat')}</h1>
@@ -98,7 +98,7 @@ export default function GlobalIntercomChatPage() {
         </AlertDescription>
       </Alert>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-border bg-card md:flex-row">
+      <div className="flex min-h-64 h-[55dvh] flex-col overflow-hidden rounded-md border border-border bg-card md:flex-row">
         <div className="flex min-h-0 flex-1 flex-col">
           <div className="flex flex-wrap items-center gap-1 border-b border-border px-2 py-2 text-xs text-muted-foreground">
             {channels.map((channel) => (

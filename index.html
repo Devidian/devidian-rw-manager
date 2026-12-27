@@ -2,6 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      let preference = "dark";
+      try { preference = localStorage.getItem("rwm-theme") || "dark"; } catch {}
+      const light = preference === "light" || (preference === "system" && matchMedia("(prefers-color-scheme: light)").matches);
+      document.documentElement.classList.add(light ? "light" : "dark");
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>OZ Server Manager | Rising World</title>
     <meta name="description" content="Explore Rising World servers, live player counts, maps and statistics with the OZ Server Manager." />

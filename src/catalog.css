@@ -1,0 +1,148 @@
+/* Use the available content width, including when the sidebar is open. */
+.catalog, .server-detail {
+  container-type: inline-size;
+}
+.catalog-sort, .catalog-label { display: none; }
+.catalog .table-scroll {
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background-color: hsl(var(--card));
+}
+
+@container (max-width: 56rem) {
+  .catalog .table-scroll {
+    overflow: visible;
+    background: none;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  .catalog-sort {
+    display: flex;
+    gap: .5rem;
+    margin-bottom: .75rem;
+  }
+  .catalog-label { display: inline-block; margin-right: .25rem; color: hsl(var(--muted-foreground)); }
+  .catalog table { display: block; }
+  .catalog thead { display: none; }
+  .catalog tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: .75rem;
+  }
+  .catalog tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    align-content: start;
+    gap: .625rem .5rem;
+    padding: 1rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: .75rem;
+    background-color: hsl(var(--card));
+    box-shadow: 0 2px 6px hsl(0 0% 0% / .08);
+  }
+  .catalog tbody tr:last-child { border-width: 1px; }
+  .catalog tbody td {
+    min-width: 0;
+    max-width: none;
+    padding: 0;
+    white-space: normal;
+  }
+  .catalog td .truncate { white-space: normal; overflow: visible; }
+  .catalog-title { font-size: 1rem; line-height: 1.4; }
+  .catalog .catalog-title > a { color: hsl(var(--primary)); font-weight: 600; }
+  .catalog-count {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+    justify-self: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .server-catalog tr {
+    grid-template-areas: "title title" "state count" "map version" "address address" "actions actions";
+  }
+  .server-catalog .catalog-title { grid-area: title; }
+  .server-state { grid-area: state; }
+  .server-catalog .catalog-count { grid-area: count; }
+  .server-map { grid-area: map; }
+  .server-version { grid-area: version; font-size: .75rem; text-align: right; }
+  .server-address { grid-area: address; }
+  .server-actions { grid-area: actions; }
+  .server-actions:not(:has(button, a)) { display: none; }
+  .server-actions > div {
+    border-top: 1px solid hsl(var(--border));
+    padding-top: .625rem;
+    flex-wrap: wrap;
+  }
+  .server-actions :is(a, button) { min-width: 44px; min-height: 44px; }
+  .server-actions a[href^="/"] { flex: 1; }
+  .player-catalog tr { grid-template-areas: "title count" "uid uid" "server server"; }
+  .player-catalog .catalog-title { grid-area: title; }
+  .player-catalog .catalog-count { grid-area: count; }
+  .player-uid { grid-area: uid; font-size: .75rem; }
+  .player-uid a { max-width: 100%; }
+  .player-catalog .player-server {
+    grid-area: server;
+    border-top: 1px solid hsl(var(--border));
+    padding-top: .625rem;
+  }
+  .player-server a { display: block; }
+  .server-detail .server-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    width: 100%;
+    padding: 0;
+    gap: .375rem;
+    border: none;
+    background: none;
+    overflow: visible;
+  }
+  .server-tabs [role="tab"] {
+    position: relative;
+    flex-direction: column;
+    gap: .375rem;
+    padding: .625rem .125rem;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
+    color: hsl(var(--foreground));
+    font-size: .8125rem;
+    line-height: 1.25;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .server-tabs [role="tab"][data-state="active"] {
+    border-color: hsl(var(--primary));
+    background: hsl(var(--primary) / .14);
+    color: hsl(var(--primary));
+  }
+  .server-tabs [role="tab"] > :is(span, div) {
+    position: absolute;
+    top: .125rem;
+    right: .125rem;
+    padding-inline: .25rem;
+    font-size: .6875rem;
+  }
+}
+
+@container (max-width: 56rem) {
+  .detail-players tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    padding: .75rem;
+  }
+  .detail-players .catalog-title {
+    order: -1;
+    grid-column: 1 / -1;
+    border-bottom: 1px solid hsl(var(--border));
+    padding-bottom: .5rem;
+  }
+  .detail-players [data-wide] { grid-column: 1 / -1; }
+  .detail-players [data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: .75rem;
+    color: hsl(var(--muted-foreground));
+  }
+  .detail-players td > :is(a, div) { max-width: 100%; height: auto; }
+}

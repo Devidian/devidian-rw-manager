@@ -1,4 +1,9 @@
 {
+  "databaseId": "DB ID",
+  "sortBy": "Sort by",
+  "sortDescending": "Sort descending",
+  "sortAscending": "Sort ascending",
+  "theme": { "label": "Theme", "light": "Light", "dark": "Dark", "system": "System" },
   "bossesAndLoot": "Bosses & Loot",
   "bossEditor": {
     "capabilityUnavailable": "Remote configuration is unavailable. Your draft is retained.",

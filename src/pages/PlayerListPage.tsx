@@ -68,7 +68,7 @@ export default function PlayerListPage({ onlinePlayers }: { onlinePlayers: Liste
           <p className="text-muted-foreground text-sm max-w-sm">{t('playerListEmptyDesc')}</p>
         </div>
       ) : (
-        <div className="rounded-md border border-border overflow-hidden bg-card">
+        <div className="catalog player-catalog">
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/30 hover:bg-muted/30">
@@ -81,10 +81,10 @@ export default function PlayerListPage({ onlinePlayers }: { onlinePlayers: Liste
             <TableBody>
               {players.map(player => (
                 <TableRow key={player.key} className={player.masterOnly ? 'bg-muted/60 text-muted-foreground hover:bg-muted/70' : undefined}>
-                  <TableCell className="font-medium">{player.masterOnly || player.playerId === undefined ? player.playerName
+                  <TableCell className="catalog-title font-medium">{player.masterOnly || player.playerId === undefined ? player.playerName
                     : <PlayerNameLink id={player.playerId} uid={player.uid} name={player.playerName} />}</TableCell>
-                  {isAuthenticated && <TableCell><PlayerUid uid={player.masterOnly ? undefined : player.uid} platform={player.platform} authenticated={isAuthenticated} /></TableCell>}
-                  <TableCell className="min-w-[16rem]">
+                  {isAuthenticated && <TableCell className="player-uid"><span className="catalog-label">{t('uid')} </span><PlayerUid uid={player.masterOnly ? undefined : player.uid} platform={player.platform} authenticated={isAuthenticated} /></TableCell>}
+                  <TableCell className="player-server min-w-[16rem]">
                     {player.masterOnly
                       ? <span className="font-medium"><RichText text={player.serverName} /></span>
                       : <Link to={`/server/${player.serverId}`} className="font-medium text-foreground hover:text-primary">
@@ -94,7 +94,8 @@ export default function PlayerListPage({ onlinePlayers }: { onlinePlayers: Liste
                       <div className="text-xs text-muted-foreground truncate max-w-[20rem]">{player.serverSecondaryName}</div>
                     )}
                   </TableCell>
-                  <TableCell className="tabular-nums">
+                  <TableCell className="catalog-count tabular-nums">
+                    <Users aria-label={t('serverCapacity')} className="catalog-label h-4 w-4" />
                     <span className={player.masterOnly ? "font-medium" : "font-medium text-foreground"}>{player.playerCount}</span>
                     <span className="text-muted-foreground"> / {player.capacity.maximum}</span>
                   </TableCell>

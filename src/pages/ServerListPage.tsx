@@ -1,3 +1,4 @@
+import { CatalogSort } from '@/components/CatalogSort';
 import { useTranslation } from 'react-i18next';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -28,7 +29,7 @@ function StatusBadge({ server }: { server: ServerWithStatus }) {
 
   if (status === 'online') {
     return (
-      <Badge className={cn(statusBadgeSize, 'bg-[hsl(120_55%_42%/0.15)] text-[hsl(120_55%_62%)] border-[hsl(120_55%_42%/0.4)]')} aria-label={t('online')} title={t('online')}>
+      <Badge className={cn(statusBadgeSize, 'bg-[hsl(120_55%_42%/0.15)] text-[hsl(var(--status-online))] border-[hsl(120_55%_42%/0.4)]')} aria-label={t('online')} title={t('online')}>
         <span className="h-1.5 w-1.5 rounded-full status-dot-online" />
       </Badge>
     );
@@ -36,7 +37,7 @@ function StatusBadge({ server }: { server: ServerWithStatus }) {
 
   if (status === 'offline') {
     return (
-      <Badge className={cn(statusBadgeSize, 'bg-[hsl(0_55%_42%/0.15)] text-[hsl(0_55%_65%)] border-[hsl(0_55%_42%/0.4)]')} aria-label={t('offline')} title={t('offline')}>
+      <Badge className={cn(statusBadgeSize, 'bg-[hsl(0_55%_42%/0.15)] text-[hsl(var(--status-offline))] border-[hsl(0_55%_42%/0.4)]')} aria-label={t('offline')} title={t('offline')}>
         <span className="h-1.5 w-1.5 rounded-full status-dot-offline" />
       </Badge>
     );
@@ -77,14 +78,14 @@ function ServerTraitsBadges({ server }: { server: ServerWithStatus }) {
   return (
     <div className="flex flex-wrap gap-1.5">
       {osName && (
-        <Badge variant="outline" className={cn(statusBadgeSize, 'border-border', osName === 'Windows' ? 'bg-blue-500/15 text-blue-500' : 'bg-green-500/15 text-green-600')} title={osName} aria-label={osName}>
+        <Badge variant="outline" className={cn(statusBadgeSize, 'border-border', osName === 'Windows' ? 'bg-blue-500/15 text-[hsl(var(--chart-2))]' : 'bg-green-500/15 text-[hsl(var(--status-online))]')} title={osName} aria-label={osName}>
           {osName === 'Windows'
             ? <WindowsLogo />
             : <LinuxPenguin />}
         </Badge>
       )}
       {requiresPassword && (
-        <Badge variant="outline" className={cn(statusBadgeSize, 'border-red-500/40 bg-red-500/15 text-red-600')} title={t('locked')} aria-label={t('locked')}>
+        <Badge variant="outline" className={cn(statusBadgeSize, 'border-red-500/40 bg-red-500/15 text-[hsl(var(--status-offline))]')} title={t('locked')} aria-label={t('locked')}>
           <Lock className="h-3.5 w-3.5" aria-hidden="true" />
         </Badge>
       )}
@@ -100,10 +101,10 @@ function OZToolsBadge({ server }: { server: ServerWithStatus }) {
   const className = !exposed && !current
     ? 'border-muted-foreground/40 bg-muted text-muted-foreground'
     : connected && !current
-      ? 'border-yellow-500/40 bg-yellow-500/15 text-yellow-700'
+      ? 'border-yellow-500/40 bg-yellow-500/15 text-[hsl(var(--primary))]'
       : connected
-        ? 'border-green-500/40 bg-green-500/15 text-green-600'
-        : 'border-blue-500/40 bg-blue-500/15 text-blue-600';
+        ? 'border-green-500/40 bg-green-500/15 text-[hsl(var(--status-online))]'
+        : 'border-blue-500/40 bg-blue-500/15 text-[hsl(var(--chart-2))]';
   const title = server.latestOZToolsVersion
     ? `OZ Tools ${server.ozToolsVersion ?? '?'} / latest ${server.latestOZToolsVersion}`
     : `OZ Tools ${server.ozToolsVersion ?? ''}`.trim();
@@ -267,7 +268,7 @@ export default function ServerListPage() {
   return (
     <div className="space-y-6">
       {approvalError && <p role="alert" className="text-sm text-destructive">{approvalError}</p>}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-foreground">{t('serverList')}</h1>
           <p className="text-sm text-muted-foreground mt-1">
@@ -293,7 +294,11 @@ export default function ServerListPage() {
           <p className="text-muted-foreground text-sm max-w-sm">{t('serverListEmptyDesc')}</p>
         </div>
       ) : (
-        <div className="rounded-md border border-border overflow-hidden bg-card">
+        <div className="catalog server-catalog">
+          <CatalogSort value={sortKey} direction={sortDirection} onSort={toggleSort} labels={{
+            name: t('server'), status: t('status'), players: t('players'),
+            map: t('map'), version: t('version'), address: t('ipPort'),
+          }} />
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/30 hover:bg-muted/30">
@@ -319,12 +324,12 @@ export default function ServerListPage() {
 
                 return (
                   <TableRow key={server.id} className={server.masterOnly ? 'bg-muted/60 text-muted-foreground hover:bg-muted/70' : undefined}>
-                    <TableCell className="min-w-[16rem]">
+                    <TableCell className="catalog-title min-w-[9rem] max-w-[13rem] lg:min-w-[16rem] lg:max-w-none">
                       {server.masterOnly
                         ? <span className="font-medium"><RichText text={name} /></span>
                         : <Link to={`/server/${server.id}`} className="font-medium text-foreground hover:text-primary"><RichText text={name} /></Link>}
                       {secondaryName && secondaryName !== name && (
-                        <div className="text-xs text-muted-foreground truncate max-w-[20rem]">{secondaryName}</div>
+                        <div className="text-xs text-muted-foreground max-w-[20rem] [overflow-wrap:anywhere]">{secondaryName}</div>
                       )}
                       {server.blocked && (
                         <Badge variant="destructive" className="mt-1 gap-1">
@@ -333,31 +338,31 @@ export default function ServerListPage() {
                         </Badge>
                       )}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="server-state">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <StatusBadge server={server} />
                         <OZToolsBadge server={server} />
                         <ServerTraitsBadges server={server} />
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="catalog-count">
                       <div className="flex items-center gap-1.5 text-muted-foreground">
                         <Users className="h-3.5 w-3.5 shrink-0" />
                         <span className="text-foreground font-medium">{playerCount}</span>
                         <span>/ {maxPlayers}</span>
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="server-map">
                       <div className="flex items-center gap-1.5 text-muted-foreground max-w-[12rem]">
                         <MapPin className="h-3.5 w-3.5 shrink-0" />
                         <span className={cn('truncate', server.mapUrl && 'font-bold text-foreground')}>{map}</span>
                       </div>
                     </TableCell>
-                    <TableCell className="whitespace-nowrap">{version}</TableCell>
-                    <TableCell className="whitespace-nowrap font-mono text-xs text-muted-foreground">
+                    <TableCell className="server-version whitespace-nowrap"><span className="catalog-label">{t('version')} </span>{version}</TableCell>
+                    <TableCell className="server-address whitespace-nowrap font-mono text-xs text-muted-foreground">
                       {getAddress(server)}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="server-actions text-right">
                       <div className="flex justify-end gap-1">
                         {server.masterOnly && server.canApprove && (
                           <Button size="sm" variant="outline" disabled={approvalPendingId === server.id}

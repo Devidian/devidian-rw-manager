@@ -199,7 +199,7 @@ export default function UserManagementPage() {
                             onValueChange={(val: UserState) => handleUpdate(user.id, { state: val })}
                             disabled={self}
                           >
-                            <SelectTrigger className="h-7 w-28 text-xs">
+                            <SelectTrigger className="h-11 w-28 text-xs">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -217,7 +217,7 @@ export default function UserManagementPage() {
                             onValueChange={(val: UserRole) => handleUpdate(user.id, { role: val })}
                             disabled={self}
                           >
-                            <SelectTrigger className="h-7 w-24 text-xs">
+                            <SelectTrigger className="h-11 w-24 text-xs">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -256,7 +256,7 @@ export default function UserManagementPage() {
                           {!self && (
                             <AlertDialog>
                               <AlertDialogTrigger asChild>
-                                <Button size="sm" variant="ghost" className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive">
+                                <Button size="sm" variant="ghost" className="h-11 w-11 p-0 text-muted-foreground hover:text-destructive">
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </Button>
                               </AlertDialogTrigger>

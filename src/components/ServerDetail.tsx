@@ -1,10 +1,11 @@
+import { CatalogSort } from '@/components/CatalogSort';
 import { BossesTab } from '@/components/BossesTab';
 import { authHeaders } from '@/lib/authApi';
 import { EventsTab } from '@/components/EventsTab';
 import { useServerEvents } from '@/lib/eventsLive';
 import { getServerPlayerCount } from '@/lib/serverDisplay';
 import { unexportedOnlineNames, type ListedOnlinePlayer } from '@/lib/onlinePlayers';
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ServerWithStatus, DbPlayer, ServerConfig, ServerStatisticsBucket } from '@/types/server';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -101,7 +102,7 @@ function StatusDisplay({ status }: { status: ServerWithStatus['status'] }) {
     return (
       <div className="flex items-center gap-2">
         <span className="h-3 w-3 rounded-full status-dot-online" />
-        <span className="text-[hsl(120_55%_62%)] font-semibold text-lg">{t('online')}</span>
+        <span className="text-[hsl(var(--status-online))] font-semibold text-lg">{t('online')}</span>
       </div>
     );
   }
@@ -195,7 +196,7 @@ function OnlinePlayersSection({
     );
   }
   return (
-    <div className="rounded-lg border border-border overflow-hidden">
+    <div className="catalog detail-players">
       <Table>
         <TableHeader>
           <TableRow className="bg-muted/30 hover:bg-muted/30">
@@ -215,19 +216,19 @@ function OnlinePlayersSection({
             const hasHealth = stored && [stored.health, stored.hunger, stored.thirst].some(value => typeof value === 'number');
             return (
               <TableRow key={p.id ?? index} className="hover:bg-muted/20">
-                <TableCell className="font-medium"><PlayerNameLink id={p.id} uid={p.uid} name={p.name} /></TableCell>
-                {authenticated && <TableCell><PlayerUid uid={p.uid} platform={p.platform} authenticated={authenticated} /></TableCell>}
-                <TableCell className="text-muted-foreground text-sm">{typeof p.platform === 'string' && p.platform ? p.platform : '-'}</TableCell>
-                <TableCell className="text-muted-foreground text-sm">{displayNumber(p.ping, ' ms')}</TableCell>
-                <TableCell>
+                <TableCell className="catalog-title font-medium"><PlayerNameLink id={p.id} uid={p.uid} name={p.name} /></TableCell>
+                {authenticated && <TableCell data-label={t('uid')} data-wide=""><PlayerUid uid={p.uid} platform={p.platform} authenticated={authenticated} /></TableCell>}
+                <TableCell data-label={t('platform')} className="text-muted-foreground text-sm">{typeof p.platform === 'string' && p.platform ? p.platform : '-'}</TableCell>
+                <TableCell data-label={t('ping')} className="text-muted-foreground text-sm">{displayNumber(p.ping, ' ms')}</TableCell>
+                <TableCell data-label={t('group')}>
                   {stored?.permissiongroup ? (
                     <Badge variant="secondary" className="text-xs py-0 h-5">{stored.permissiongroup}</Badge>
                   ) : '-'}
                 </TableCell>
-                <TableCell className="text-muted-foreground text-sm">
+                <TableCell data-label={t('playtime')} className="text-muted-foreground text-sm">
                   {typeof stored?.playtime === 'number' ? formatPlaytime(stored.playtime) : '-'}
                 </TableCell>
-                <TableCell className="text-muted-foreground text-sm">
+                <TableCell data-label={t('health')} data-wide="" className="text-muted-foreground text-sm">
                   {hasHealth ? (
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <HealthMetric icon={Heart} label={t('health')} value={stored.health} />
@@ -319,8 +320,8 @@ function ConfigTab({ backendUrl, serverId }: { backendUrl: string; serverId: str
                                 className={cn(
                                   'text-xs',
                                   val === 'True'
-                                    ? 'bg-[hsl(120_55%_42%/0.15)] text-[hsl(120_55%_62%)] border-[hsl(120_55%_42%/0.4)]'
-                                    : 'bg-[hsl(0_55%_42%/0.15)] text-[hsl(0_55%_65%)] border-[hsl(0_55%_42%/0.4)]'
+                                    ? 'bg-[hsl(120_55%_42%/0.15)] text-[hsl(var(--status-online))] border-[hsl(120_55%_42%/0.4)]'
+                                    : 'bg-[hsl(0_55%_42%/0.15)] text-[hsl(var(--status-offline))] border-[hsl(0_55%_42%/0.4)]'
                                 )}
                               >
                                 {val === 'True' ? t('configTrue') : t('configFalse')}
@@ -492,14 +493,14 @@ function PlayersTab({
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="relative flex-1 max-w-sm">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="relative min-w-0 flex-1 basis-60 max-w-sm">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     placeholder={t('searchPlayers')}
                     value={search}
                     onChange={e => setSearch(e.target.value)}
-                    className="pl-9"
+                    className="h-11 pl-9"
                   />
                 </div>
                 <Badge variant="outline" className="gap-1.5 text-xs">
@@ -530,11 +531,15 @@ function PlayersTab({
 
               {pagedDb.length > 0 && (
                 <>
-                  <div className="rounded-lg border border-border overflow-hidden">
+                  <div className="catalog detail-players">
+                    <CatalogSort value={sortField} direction={sortDir} onSort={handleSort} labels={{
+                      name: t('name'), platform: t('platform'), permissiongroup: t('group'),
+                      playtime: t('playtime'), lastseen: t('lastSeen'),
+                    }} />
                     <Table>
                       <TableHeader>
                         <TableRow className="bg-muted/30 hover:bg-muted/30">
-                          <TableHead>DBID</TableHead>
+                          <TableHead>{t('databaseId')}</TableHead>
                           <SortablePlayerHeader field="name" label={t('name')} sortField={sortField} sortDir={sortDir} onSort={handleSort} />
                           <TableHead>{t('uid')}</TableHead>
                           <SortablePlayerHeader field="platform" label={t('platform')} sortField={sortField} sortDir={sortDir} onSort={handleSort} />
@@ -547,25 +552,25 @@ function PlayersTab({
                       <TableBody>
                         {pagedDb.map(player => (
                           <TableRow key={player.id ?? player.uid} className="hover:bg-muted/20">
-                            <TableCell className="font-mono text-xs">{typeof player.id === 'number'
+                            <TableCell data-label={t('databaseId')} className="font-mono text-xs">{typeof player.id === 'number'
                               ? player.id : typeof player.id === 'string' ? player.id.match(/:(\d+)$/)?.[1] ?? '—' : '—'}</TableCell>
-                            <TableCell className="font-medium"><PlayerNameLink id={player.id} uid={player.uid} name={player.name} /></TableCell>
-                            <TableCell><PlayerUid uid={player.uid} platform={player.platform} authenticated={isAuthenticated} /></TableCell>
-                            <TableCell className="text-muted-foreground text-sm">{player.platform || '-'}</TableCell>
-                            <TableCell>
+                            <TableCell className="catalog-title font-medium"><PlayerNameLink id={player.id} uid={player.uid} name={player.name} /></TableCell>
+                            <TableCell data-label={t('uid')} data-wide=""><PlayerUid uid={player.uid} platform={player.platform} authenticated={isAuthenticated} /></TableCell>
+                            <TableCell data-label={t('platform')} className="text-muted-foreground text-sm">{player.platform || '-'}</TableCell>
+                            <TableCell data-label={t('group')}>
                               {player.permissiongroup ? (
                                 <Badge variant="secondary" className="text-xs py-0 h-5">{player.permissiongroup}</Badge>
                               ) : '—'}
                             </TableCell>
-                            <TableCell className="text-muted-foreground text-sm">
+                            <TableCell data-label={t('playtime')} className="text-muted-foreground text-sm">
                               {typeof player.playtime === 'number' ? formatPlaytime(player.playtime) : '-'}
                             </TableCell>
-                            <TableCell className="text-muted-foreground text-sm">
+                            <TableCell data-label={t('lastSeen')} className="text-muted-foreground text-sm">
                               {player.lastseen
                                 ? formatDistanceToNow(new Date(player.lastseen * 1000), { addSuffix: true, locale: dateLocale })
                                 : '—'}
                             </TableCell>
-                            <TableCell className="text-muted-foreground text-sm">
+                            <TableCell data-label={t('health')} data-wide="" className="text-muted-foreground text-sm">
                               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                 <HealthMetric icon={Heart} label={t('health')} value={player.health} />
                                 <HealthMetric icon={Drumstick} label={t('hunger')} value={player.hunger} />
@@ -579,11 +584,11 @@ function PlayersTab({
                   </div>
 
                   {/* Pagination controls */}
-                  <div className="flex items-center justify-between text-sm text-muted-foreground">
+                  <div className="flex flex-wrap gap-3 items-center justify-between text-sm text-muted-foreground">
                     <div className="flex items-center gap-2">
                       <span>{t('pageSize')}:</span>
                       <Select value={String(pageSize)} onValueChange={handlePageSize}>
-                        <SelectTrigger className="h-7 w-20 text-xs">
+                        <SelectTrigger className="h-11 w-20 text-xs">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -595,11 +600,11 @@ function PlayersTab({
                       </Select>
                     </div>
                     {pageSize !== -1 && (
-                      <div className="flex items-center gap-2">
+                      <div className="flex whitespace-nowrap items-center gap-2">
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-7 px-2 text-xs"
+                          className="size-11 px-2 text-xs"
                           disabled={currentPage === 0}
                           onClick={() => setCurrentPage(p => p - 1)}
                         >
@@ -609,7 +614,7 @@ function PlayersTab({
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-7 px-2 text-xs"
+                          className="size-11 px-2 text-xs"
                           disabled={currentPage >= totalPages - 1}
                           onClick={() => setCurrentPage(p => p + 1)}
                         >
@@ -745,7 +750,7 @@ function ServerStatisticsTab({ server }: { server: ServerConfig }) {
             </ChartContainer>
             <ChartContainer
               config={{
-                availability: { label: t('availability'), color: 'hsl(120 55% 45%)' },
+                availability: { label: t('availability'), color: 'hsl(var(--status-online))' },
               }}
               className="h-48 w-full"
             >
@@ -813,6 +818,24 @@ export function ServerDetail({ openGallery, focusImageId, server, onRefresh }: S
   const selectedTab = activeTab === 'gallery-map'
     ? (gallery.mapLayerAvailable && mapMetadata ? 'admin-map' : gallery.available ? 'gallery' : 'overview')
     : availableTab;
+  const tabList = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const strip = tabList.current;
+    if (!strip) return;
+    const reveal = () => {
+      const active = strip.querySelector<HTMLElement>('[data-state="active"]');
+      if (!active) return;
+      const bounds = strip.getBoundingClientRect();
+      const tab = active.getBoundingClientRect();
+      if (tab.left < bounds.left) strip.scrollLeft += tab.left - bounds.left;
+      else if (tab.right > bounds.right) strip.scrollLeft += tab.right - bounds.right;
+    };
+    reveal();
+    const observer = new ResizeObserver(reveal);
+    observer.observe(strip);
+    for (const child of strip.children) observer.observe(child);
+    return () => observer.disconnect();
+  }, [selectedTab, server?.id, gallery.available, mapMetadata, eventsAvailable, bossesAvailable]);
   const mapServerId = mapMetadata?.serverId || server?.id;
   const mapLayers = useMapLayers(
     mapMetadata && managerApiUrl ? managerApiUrl : '',
@@ -881,9 +904,9 @@ export function ServerDetail({ openGallery, focusImageId, server, onRefresh }: S
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <div>
+    <div className="server-detail space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-1 basis-64">
           <Button
             variant="ghost"
             size="sm"
@@ -914,7 +937,7 @@ export function ServerDetail({ openGallery, focusImageId, server, onRefresh }: S
             </span>
           )} */}
         </div>
-        <div className="flex items-center gap-3 pt-9">
+        <div className="flex max-w-full flex-wrap items-center gap-3 lg:pt-9 [&>button]:min-h-11 [&>a]:min-h-11">
           <StatusDisplay status={server.status} />
           {canEdit && (
             <Button
@@ -998,7 +1021,7 @@ export function ServerDetail({ openGallery, focusImageId, server, onRefresh }: S
           setActiveTab(value);
         }
       }}>
-        <TabsList className="bg-muted/30 border border-border">
+        <TabsList ref={tabList} className="server-tabs max-w-full overflow-x-auto justify-start h-auto [&>button]:min-h-11 bg-muted/30 border border-border">
           <TabsTrigger value="overview" className="gap-2 data-[state=active]:bg-muted">
             <Globe className="h-4 w-4" />
             {t('overview')}

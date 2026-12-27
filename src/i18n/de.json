@@ -1,4 +1,9 @@
 {
+  "databaseId": "DB-ID",
+  "sortBy": "Sortieren",
+  "sortDescending": "Absteigend sortieren",
+  "sortAscending": "Aufsteigend sortieren",
+  "theme": { "label": "Farbschema", "light": "Hell", "dark": "Dunkel", "system": "System" },
   "bossesAndLoot": "Bosse & Loot",
   "bossEditor": {
     "capabilityUnavailable": "Die Fernkonfiguration ist derzeit nicht verfügbar. Dein Entwurf bleibt erhalten.",

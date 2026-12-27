@@ -158,7 +158,7 @@ const Sidebar = React.forwardRef<
           data-sidebar="sidebar"
           data-mobile="true"
           aria-describedby={undefined}
-          className="w-[--sidebar-width] bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
+          className="w-[--sidebar-width] bg-sidebar p-0 text-sidebar-foreground [&>button]:flex [&>button]:size-11 [&>button]:z-10 [&>button]:items-center [&>button]:justify-center [&>button]:top-0 [&>button]:right-0"
           style={
             {
               "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
@@ -167,7 +167,7 @@ const Sidebar = React.forwardRef<
           side={side}
         >
           <SheetTitle className="sr-only">{mobileTitle}</SheetTitle>
-          <div className="flex h-full w-full flex-col">{children}</div>
+          <div className="flex h-full [@media(max-height:500px)]:h-auto w-full flex-col">{children}</div>
         </SheetContent>
       </Sheet>
     );

@@ -45,7 +45,7 @@ export default function LoginPage() {
           <p className="text-xs leading-5 text-muted-foreground">
             Steam sign-in is used for authentication and admin access verification. We may store your SteamID64,
             display name, avatar URL and login timestamp.{' '}
-            <Link to="/privacy" className="text-primary underline underline-offset-4 hover:text-primary/80">
+            <Link to="/privacy" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4 hover:text-primary/80">
               Privacy Policy
             </Link>
           </p>

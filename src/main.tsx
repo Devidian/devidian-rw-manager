@@ -1,3 +1,4 @@
+import { ThemeProvider } from "next-themes";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App.tsx";
@@ -11,6 +12,8 @@ const basename = base !== "/" ? base.replace(/\/$/, "") : "/";
 
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter basename={basename}>
-    <App />
+    <ThemeProvider attribute="class" storageKey="rwm-theme" defaultTheme="dark">
+      <App />
+    </ThemeProvider>
   </BrowserRouter>
 );

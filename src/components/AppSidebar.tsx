@@ -1,3 +1,4 @@
+import { useTheme } from "next-themes";
 import { getServerPlayerCount } from '@/lib/serverDisplay';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -44,7 +45,7 @@ function LanguageToggle() {
     <Button
       size="sm"
       variant="ghost"
-      className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+      className="h-11 px-2 text-xs text-muted-foreground hover:text-foreground"
       onClick={toggle}
     >
       {current === 'de' ? '🇩🇪 DE' : '🇬🇧 EN'}
@@ -61,7 +62,7 @@ function NavigationItem({ to, label, icon, badge, locked, admin }: {
   admin?: boolean;
 }) {
   const { t } = useTranslation();
-  const content = <>{icon}<span className="min-w-0 flex-1 truncate">{label}</span></>;
+  const content = <>{icon}<span className="min-w-0 flex-1 whitespace-normal [overflow-wrap:anywhere]">{label}</span></>;
 
   return (
     <SidebarMenuItem>
@@ -69,7 +70,7 @@ function NavigationItem({ to, label, icon, badge, locked, admin }: {
         <Tooltip>
           <TooltipTrigger asChild>
             <span role="link" aria-disabled="true" tabIndex={0}
-              className="flex h-8 cursor-default items-center gap-3 rounded px-3 text-sm text-sidebar-foreground/50 focus-visible:outline focus-visible:outline-1 focus-visible:outline-sidebar-ring">
+              className="flex min-h-11 cursor-default items-center gap-3 rounded px-3 text-sm text-sidebar-foreground/50 focus-visible:outline focus-visible:outline-1 focus-visible:outline-sidebar-ring">
               {content}
               <Lock className="size-3.5 shrink-0" aria-hidden="true" />
             </span>
@@ -79,8 +80,8 @@ function NavigationItem({ to, label, icon, badge, locked, admin }: {
       ) : (
         <SidebarMenuButton asChild>
           <NavLink to={to} end={to === '/'}
-            className={`flex items-center gap-3 rounded px-3 py-2 transition-colors hover:bg-sidebar-accent ${admin ? 'text-amber-300 hover:text-amber-200' : 'text-sidebar-foreground'}`}
-            activeClassName={admin ? 'bg-sidebar-accent text-amber-200 font-medium' : 'bg-sidebar-accent text-primary font-medium'}>
+            className={`flex items-center gap-3 rounded px-3 py-2 transition-colors hover:bg-sidebar-accent ${admin ? 'text-primary hover:text-primary' : 'text-sidebar-foreground'}`}
+            activeClassName="bg-sidebar-accent text-primary font-medium">
             {content}
             {badge !== undefined && badge > 0 && (
               <Badge className="h-5 min-w-5 shrink-0 justify-center px-1.5 text-[10px] tabular-nums">
@@ -95,6 +96,7 @@ function NavigationItem({ to, label, icon, badge, locked, admin }: {
 }
 
 export function AppSidebar({ servers, onlinePlayerCount }: AppSidebarProps) {
+  const { theme, setTheme } = useTheme();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user, isAuthenticated, isAdmin, isSuperAdmin, hasAuthService, logout } = useAuth();
@@ -139,7 +141,7 @@ export function AppSidebar({ servers, onlinePlayerCount }: AppSidebarProps) {
                     className="gap-3 px-3 text-sidebar-foreground"
                   >
                     <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
-                    <span className="min-w-0 flex-1 truncate">{t('ozPluginPortal')}</span>
+                    <span className="min-w-0 flex-1 whitespace-normal [overflow-wrap:anywhere]">{t('ozPluginPortal')}</span>
                   </a>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -173,7 +175,7 @@ export function AppSidebar({ servers, onlinePlayerCount }: AppSidebarProps) {
                           activeClassName="bg-sidebar-accent text-primary font-medium"
                         >
                           <StatusIcon status={server.status} />
-                          <span className="min-w-0 flex-1 truncate text-sm">
+                          <span className="min-w-0 flex-1 whitespace-normal [overflow-wrap:anywhere] text-sm">
                             <RichText text={serverName} />
                           </span>
                           <span className="shrink-0 rounded border border-sidebar-border bg-sidebar-accent/40 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-muted-foreground">
@@ -193,8 +195,8 @@ export function AppSidebar({ servers, onlinePlayerCount }: AppSidebarProps) {
       <SidebarFooter className="p-4 border-t border-sidebar-border space-y-2">
         {/* User display — clickable to profile */}
         {hasAuthService && isAuthenticated && user && (
-          <div
-            className="flex items-center gap-2 px-1 cursor-pointer hover:bg-sidebar-accent rounded py-1 transition-colors"
+          <button type="button"
+            className="min-h-11 text-left flex items-center gap-2 px-1 cursor-pointer hover:bg-sidebar-accent rounded py-1 transition-colors"
             onClick={() => navigate('/profile')}
           >
             <User className="h-4 w-4 text-muted-foreground shrink-0" />
@@ -206,7 +208,7 @@ export function AppSidebar({ servers, onlinePlayerCount }: AppSidebarProps) {
                 {t('adminBadge')}
               </Badge>
             )}
-          </div>
+          </button>
         )}
 
         {/* Auth buttons */}
@@ -215,7 +217,7 @@ export function AppSidebar({ servers, onlinePlayerCount }: AppSidebarProps) {
             onClick={logout}
             size="sm"
             variant="ghost"
-            className="w-full gap-2 text-muted-foreground hover:text-foreground"
+            className="w-full min-h-11 gap-2 text-muted-foreground hover:text-foreground"
           >
             <LogOut className="h-4 w-4" />
             {t('logoutButton')}
@@ -227,7 +229,7 @@ export function AppSidebar({ servers, onlinePlayerCount }: AppSidebarProps) {
             onClick={() => navigate('/auth/login')}
             size="sm"
             variant="ghost"
-            className="w-full gap-2 text-muted-foreground hover:text-foreground"
+            className="w-full min-h-11 gap-2 text-muted-foreground hover:text-foreground"
           >
             <LogIn className="h-4 w-4" />
             {t('loginSubmit')}
@@ -235,6 +237,10 @@ export function AppSidebar({ servers, onlinePlayerCount }: AppSidebarProps) {
         )}
 
         <div className="flex justify-center">
+          <select aria-label={t("theme.label")} value={theme ?? "dark"} onChange={event => setTheme(event.target.value)}
+            className="mr-2 min-h-11 min-w-0 rounded border border-input bg-background px-2 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+            {["light", "dark", "system"].map(mode => <option key={mode} value={mode}>{t(`theme.${mode}`)}</option>)}
+          </select>
           <LanguageToggle />
         </div>
       </SidebarFooter>

@@ -7,7 +7,6 @@ import { GalleryCard, GalleryViewer } from '@/components/ServerGallery';
 import { Button } from '@/components/ui/button';
 import { useStorageMode } from '@/context/StorageModeContext';
 import { fetchSamples, serverGalleryUrl, type GallerySample } from '@/lib/gallery';
-import './gallery.css';
 
 function Origin({ sample }: { sample: GallerySample }) {
   const { t } = useTranslation();
@@ -44,7 +43,7 @@ export default function GalleryPage() {
   if (!fixedBackendUrl) return <p role="alert">{t('gallery.unavailable')}</p>;
   const busy = state === 'loading';
   return (
-    <section className="gallery-surface -m-6 min-h-[calc(100%+3rem)] space-y-5 bg-background p-4 text-foreground sm:p-6">
+    <section className="-m-3 sm:-m-6 min-h-[calc(100%+3rem)] space-y-5 bg-background p-4 text-foreground sm:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold">{t('gallery.label')}</h1>
         <Button className="min-h-11 gap-2" variant="outline" disabled={busy}

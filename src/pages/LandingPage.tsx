@@ -57,7 +57,7 @@ export default function LandingPage() {
             )}
 
             {check?.ok && (
-              <Badge className="w-full justify-center gap-2 py-2 bg-[hsl(120_55%_42%/0.15)] text-[hsl(120_55%_62%)] border-[hsl(120_55%_42%/0.4)]">
+              <Badge className="w-full justify-center gap-2 py-2 bg-[hsl(120_55%_42%/0.15)] text-[hsl(var(--status-online))] border-[hsl(120_55%_42%/0.4)]">
                 <CheckCircle className="h-4 w-4" />
                 {t('connected')}
               </Badge>

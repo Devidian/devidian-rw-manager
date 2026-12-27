@@ -367,6 +367,8 @@ describe('AdminMapTab', () => {
     expect(screen.getByRole('button', { name: 'mapBrowserFullscreen' })).toBeInTheDocument();
     await waitFor(() => expect(mapContainerProps.invalidations).toBeGreaterThan(0));
     expect(screen.getByText('mapLayers')).toBeInTheDocument();
+    expect(mapContainerProps.current?.zoomAnimation).toBe(false);
+    expect(screen.getByText('mapLayers').parentElement).toHaveClass('overflow-y-auto');
     expect(screen.getByText('mapLayerSectors')).toBeInTheDocument();
     expect(screen.getByText('mapLayerOnlinePlayers')).toBeInTheDocument();
   });

@@ -34,7 +34,7 @@ function StatusBadge({ status }: { status: ServerWithStatus['status'] }) {
   }
   if (status === 'online') {
     return (
-      <Badge className="gap-1.5 bg-[hsl(120_55%_42%/0.15)] text-[hsl(120_55%_62%)] border-[hsl(120_55%_42%/0.4)] hover:bg-[hsl(120_55%_42%/0.2)]">
+      <Badge className="gap-1.5 bg-[hsl(120_55%_42%/0.15)] text-[hsl(var(--status-online))] border-[hsl(120_55%_42%/0.4)] hover:bg-[hsl(120_55%_42%/0.2)]">
         <span className="h-1.5 w-1.5 rounded-full status-dot-online" />
         {t('online')}
       </Badge>
@@ -42,7 +42,7 @@ function StatusBadge({ status }: { status: ServerWithStatus['status'] }) {
   }
   if (status === 'offline') {
     return (
-      <Badge className="gap-1.5 bg-[hsl(0_55%_42%/0.15)] text-[hsl(0_55%_65%)] border-[hsl(0_55%_42%/0.4)] hover:bg-[hsl(0_55%_42%/0.2)]">
+      <Badge className="gap-1.5 bg-[hsl(0_55%_42%/0.15)] text-[hsl(var(--status-offline))] border-[hsl(0_55%_42%/0.4)] hover:bg-[hsl(0_55%_42%/0.2)]">
         <span className="h-1.5 w-1.5 rounded-full status-dot-offline" />
         {t('offline')}
       </Badge>

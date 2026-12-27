@@ -78,7 +78,7 @@ function Layout() {
   return (
     <GlobalIntercomProvider>
       <SidebarProvider>
-        <div className="min-h-screen flex w-full">
+        <div className="min-h-dvh flex w-full">
           <AppSidebar
             servers={pinnedServerList}
             onlinePlayerCount={onlinePlayers.length}
@@ -86,13 +86,13 @@ function Layout() {
 
           <div className="flex flex-col flex-1 min-w-0">
             <header className="h-12 flex items-center border-b border-border bg-card/50 backdrop-blur-sm px-4 shrink-0">
-              <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
+              <SidebarTrigger className="h-11 w-11 text-muted-foreground hover:text-foreground" />
               <div className="ml-3 text-xs text-muted-foreground select-none">
                 RisingWorld Server Manager
               </div>
             </header>
 
-            <main className="flex-1 p-6 overflow-auto">
+            <main className="min-w-0 flex-1 p-3 sm:p-6 [overflow-wrap:anywhere]">
               <Routes>
                 <Route path="/" element={<DashboardRoute />} />
                 <Route path="/gallery" element={<GalleryPage />} />

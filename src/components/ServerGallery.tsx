@@ -90,7 +90,7 @@ export function GalleryViewer({ origin, endpoint, images, onClose, portalContain
     value.toLocaleString(i18n.resolvedLanguage, { maximumFractionDigits: 2 }));
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent portalContainer={portalContainer} className={`${origin ? 'gallery-surface text-foreground' : ''} max-h-[94dvh] w-[96vw] max-w-5xl overflow-y-auto`}>
+      <DialogContent portalContainer={portalContainer} className="text-foreground max-h-[94dvh] w-[96vw] max-w-5xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="break-words pr-6">{active.title || t('gallery.untitled')}</DialogTitle>
           {origin}
@@ -114,7 +114,7 @@ export function GalleryViewer({ origin, endpoint, images, onClose, portalContain
           </div>
         )}
         {onShowOnMap && (
-          <Button type="button" variant="outline" className="w-fit gap-2" onClick={() => onShowOnMap(active)}>
+          <Button type="button" variant="outline" className="min-h-11 w-fit max-w-full whitespace-normal gap-2" onClick={() => onShowOnMap(active)}>
             <MapPin className="size-4" /> {t('gallery.showOnMap')}
           </Button>
         )}
