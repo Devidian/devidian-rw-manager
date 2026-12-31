@@ -39,6 +39,13 @@
 * use periodic REST player refresh only while live updates are unavailable
 * resume `/live` polling only while the server-status WebSocket is unavailable
 
+## [1.21.0](https://github.com/Devidian/devidian-rw-manager/compare/rw-manager-v1.20.0...rw-manager-v1.21.0) (2026-12-31)
+
+
+### Added
+
+* **traders:** hide system offer files by default and remember visibility ([c02d169](https://github.com/Devidian/devidian-rw-manager/commit/c02d169ac72ebfd73940f2dec2033f4082dd07ba))
+
 ## [1.20.0](https://github.com/Devidian/devidian-rw-manager/compare/rw-manager-v1.19.0...rw-manager-v1.20.0) (2026-12-31)
 
 
