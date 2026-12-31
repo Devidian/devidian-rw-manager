@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ServerWithStatus } from '@/types/server';
@@ -176,5 +176,38 @@ describe('player list page', () => {
     rerender(<MemoryRouter><PlayerListPage /></MemoryRouter>);
     expect(container.querySelectorAll('tbody tr')).toHaveLength(2);
     expect(screen.getByRole('link', { name: 'Busy Server' })).toHaveAttribute('href', '/server/busy-server');
+  });
+});
+
+describe('public player name requests', () => {
+  it('only loads missing names on demand and keeps one request in flight during live updates', async () => {
+    const [complete, busy] = baseServerList;
+    const second = { ...busy, id: 'second' };
+    const empty = { ...busy, id: 'empty', publicPlayerCount: 0 };
+    let finish!: (value: Response) => void;
+    const fetchMock = vi.spyOn(globalThis, 'fetch')
+      .mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }))
+      .mockImplementation(async () => Response.json({ names: ['Two'] }));
+    try {
+      const { rerender, result, unmount } = renderHook(
+        ({ visible, servers }) => usePublicOnlinePlayers('https://manager.example', servers, visible),
+        { initialProps: { visible: false, servers: [complete, busy, empty] } },
+      );
+      expect(fetchMock).not.toHaveBeenCalled();
+      rerender({ visible: true, servers: [complete, busy, empty] });
+      rerender({ visible: true, servers: [second, busy, complete, empty] });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock.mock.calls[0][0]).toContain('/busy-server/');
+      await act(async () => finish(Response.json({ names: ['One'] })));
+      await waitFor(() => expect(result.current.second).toEqual(['Two']));
+      expect(result.current[busy.id]).toEqual(['One']);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      rerender({ visible: false, servers: [busy] });
+      expect(result.current).toEqual({});
+      expect(fetchMock.mock.calls[1][1]?.signal?.aborted).toBe(true);
+      unmount();
+    } finally {
+      fetchMock.mockRestore();
+    }
   });
 });

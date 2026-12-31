@@ -1,8 +1,10 @@
 # Welcome to your Lovable project
 
-The public “Join as a server” page explains the three independent participation routes: authenticated OZ Tools WebSocket, `[rw-servers]` description marker, or a Steam-verified `/info.contact` owner approval. Contact-owned master-list servers can be approved from the signed-in dashboard. The database-player table shows the local DBID before the player name.
+The public “Join as a server” page explains the three independent participation routes: authenticated OZ Tools WebSocket, `[rw-servers]` description marker, or a Steam-verified `/info.contact` owner approval. Contact-owned master-list servers can be approved from either the server list or the signed-in dashboard. Both views send the master-list ID for fresh contact verification. The trader tab requires explicit enabled or disabled status from Shop. The database-player table shows the local DBID before the player name.
 
 The bilingual privacy policy in `src/content/legal.ts` describes consent-filtered player exports, transient master-list entries, stored-server conditions and verified operator removal. Review the text against the deployed data flows before publication.
+
+The [trader editor](docs/active/trader-management.md) uses Shop's read-only preview to show current stock and draft prices per trader. The offer currency selector uses the server's Wallet currencies. Recipe price comparisons default to other server files. The browser remembers the system-file option per server.
 
 ## Project info
 

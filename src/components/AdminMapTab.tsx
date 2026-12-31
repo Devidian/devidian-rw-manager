@@ -97,6 +97,18 @@ interface PlayerMapHistorySector {
 
 type MapDisplayMode = 'normal' | 'expanded' | 'fullscreen';
 
+function TraderFocus({ position, nativeTileSizeBlocks }: {
+  position: { x: number; z: number };
+  nativeTileSizeBlocks: number;
+}) {
+  const map = useMap();
+  const center = playerToMapPosition(position, nativeTileSizeBlocks);
+  useEffect(() => {
+    map.setView(playerToMapPosition(position, nativeTileSizeBlocks), map.getMaxZoom());
+  }, [map, position, nativeTileSizeBlocks]);
+  return <CircleMarker center={center} radius={14} pathOptions={{ color: '#f59e0b', weight: 4, fillOpacity: 0.2 }} />;
+}
+
 export function AdminMapTab({
   apiBaseUrl,
   serverId,
@@ -111,6 +123,7 @@ export function AdminMapTab({
   fullViewport = false,
   galleryEndpoint,
   galleryFocus,
+  traderFocus,
   focusImageId,
 }: {
   apiBaseUrl: string;
@@ -127,6 +140,7 @@ export function AdminMapTab({
   fullViewport?: boolean;
   galleryEndpoint?: string;
   galleryFocus?: GalleryImage;
+  traderFocus?: { x: number; z: number };
   focusImageId?: string;
 }) {
   const { t } = useTranslation();
@@ -425,6 +439,7 @@ export function AdminMapTab({
               overlay
             />
           )}
+          {traderFocus && <TraderFocus position={traderFocus} nativeTileSizeBlocks={nativeTileSizeBlocks} />}
           {showGallery && focusedImage && <GalleryMapFocus image={focusedImage} nativeTileSizeBlocks={nativeTileSizeBlocks} />}
           {showGallery && gallery && (
             <GalleryMapLayer images={gallery.images} nativeTileSizeBlocks={nativeTileSizeBlocks} onOpen={setSelectedGalleryIds} />

@@ -4,7 +4,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { Toaster as Sonner } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Routes, Route, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Routes, Route, Navigate, useMatch, useNavigate, useParams } from 'react-router-dom';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/AppSidebar';
 import { ServerProvider, useServerContext } from '@/context/ServerContext';
@@ -23,6 +23,7 @@ import ServerListPage from './pages/ServerListPage';
 import ParticipationPage from './pages/ParticipationPage';
 import PlayerListPage from './pages/PlayerListPage';
 import { listOnlinePlayers } from '@/lib/onlinePlayers';
+import { getServerPlayerCount } from '@/lib/serverDisplay';
 import { usePublicOnlinePlayers } from '@/hooks/usePublicOnlinePlayers';
 import { PlayerProfileGuard } from '@/components/PlayerProfileGuard';
 import StatisticsPage from './pages/StatisticsPage';
@@ -72,8 +73,14 @@ function Layout() {
   const { pinnedServerList, serverList } = useServerContext();
   const { isAuthenticated } = useAuth();
   const { fixedBackendUrl, backendUrl } = useStorageMode();
-  const publicNames = usePublicOnlinePlayers(fixedBackendUrl ?? backendUrl, serverList, isAuthenticated);
-  const onlinePlayers = useMemo(() => listOnlinePlayers(serverList, publicNames), [serverList, publicNames]);
+  const showPlayers = !!useMatch('/spielerliste') && isAuthenticated;
+  const publicNames = usePublicOnlinePlayers(fixedBackendUrl ?? backendUrl, serverList, showPlayers);
+  const onlinePlayers = useMemo(() => showPlayers ? listOnlinePlayers(serverList, publicNames) : [],
+    [showPlayers, serverList, publicNames]);
+  const onlinePlayerCount = showPlayers ? onlinePlayers.length : serverList.reduce((total, server) => {
+    if (server.blocked || server.status === 'offline') return total;
+    return total + (server.masterOnly ? server.masterOnlyPlayerNames?.length ?? 0 : getServerPlayerCount(server));
+  }, 0);
 
   return (
     <GlobalIntercomProvider>
@@ -81,7 +88,7 @@ function Layout() {
         <div className="min-h-dvh flex w-full">
           <AppSidebar
             servers={pinnedServerList}
-            onlinePlayerCount={onlinePlayers.length}
+            onlinePlayerCount={onlinePlayerCount}
           />
 
           <div className="flex flex-col flex-1 min-w-0">

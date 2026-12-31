@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ServerWithStatus } from '@/types/server';
 
 const state = vi.hoisted(() => ({
+  approveServer: vi.fn(),
   setServerBlocked: vi.fn(async () => undefined),
   isSuperAdmin: false,
   isAdmin: false,
@@ -88,6 +89,7 @@ vi.mock('react-i18next', () => ({
 vi.mock('@/context/ServerContext', () => ({
   useServerContext: () => ({
     serverList,
+    approveServer: state.approveServer,
     refreshAll: vi.fn(),
     refreshServerList: vi.fn(),
     refreshOne: vi.fn(),
@@ -110,6 +112,18 @@ describe('server list page', () => {
     state.isSuperAdmin = false;
     state.isAdmin = false;
     state.isAuthenticated = false;
+  });
+
+  it('approves discovered contact servers by master ID instead of creating a server', async () => {
+    state.isAuthenticated = true;
+    serverList.push({ ...serverList[0], id: 'family', label: 'Family Resort', masterOnly: true, canApprove: true });
+    try {
+      render(<MemoryRouter><ServerListPage /></MemoryRouter>);
+      fireEvent.click(screen.getByRole('button', { name: 'approveServer' }));
+      await waitFor(() => expect(state.approveServer).toHaveBeenCalledWith('family'));
+    } finally {
+      serverList.pop();
+    }
   });
 
   it('shows the public list without pin controls', () => {

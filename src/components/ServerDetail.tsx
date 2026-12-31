@@ -1,9 +1,12 @@
 import { CatalogSort } from '@/components/CatalogSort';
 import { BossesTab } from '@/components/BossesTab';
-import { authHeaders } from '@/lib/authApi';
+import { authHeaders, TOKEN_KEY } from '@/lib/authApi';
+import { TraderManagement } from '@/components/traders/TraderManagement';
+import { useTraderAccess } from '@/hooks/useTraderAccess';
 import { EventsTab } from '@/components/EventsTab';
 import { useServerEvents } from '@/lib/eventsLive';
 import { getServerPlayerCount } from '@/lib/serverDisplay';
+import { usePublicOnlinePlayers } from '@/hooks/usePublicOnlinePlayers';
 import { unexportedOnlineNames, type ListedOnlinePlayer } from '@/lib/onlinePlayers';
 import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -381,30 +384,11 @@ function PlayersTab({
   const [search, setSearch] = useState('');
   const { players: dbPlayers, loading: dbLoading, error: dbError } = databasePlayers;
   const hasDbAccess = isAuthenticated && !!apiBaseUrl;
-  const [publicNames, setPublicNames] = useState<string[] | null>(null);
+  const publicNames = usePublicOnlinePlayers(apiBaseUrl ?? null, [server], true, isAuthenticated);
   const online = server.status !== 'offline';
   const exported = online && isAuthenticated && server.publicPlayerCount === undefined ? server.onlinePlayers ?? [] : [];
-  const names = online ? publicNames : null;
+  const names = online ? publicNames[server.id] ?? null : null;
   const onlinePlayers = [...exported, ...unexportedOnlineNames(names ?? [], exported).map(name => ({ name }))];
-  useEffect(() => {
-    setPublicNames(null);
-    if (!apiBaseUrl || !online) return;
-    const controller = new AbortController();
-    const url = `${apiBaseUrl.replace(/\/+$/, '')}/api/storage/server/${encodeURIComponent(server.id)}/guest-online-players`;
-    const load = async () => {
-      try {
-        const response = await fetch(url, { signal: controller.signal });
-        const payload: { names?: unknown } | null = response.ok && response.status !== 204 ? await response.json() : null;
-        if (!controller.signal.aborted) setPublicNames(Array.isArray(payload?.names)
-          ? payload.names.filter((name): name is string => typeof name === 'string') : null);
-      } catch {
-        if (!controller.signal.aborted) setPublicNames(null);
-      }
-    };
-    void load();
-    const interval = window.setInterval(load, 30_000);
-    return () => { controller.abort(); window.clearInterval(interval); };
-  }, [apiBaseUrl, isAuthenticated, online, server.id]);
   const databasePlayersByUid = useMemo(
     () => new Map(dbPlayers.map(player => [typeof player.id === 'string' ? player.id : player.uid ?? '', player])),
     [dbPlayers],
@@ -794,6 +778,10 @@ export function ServerDetail({ openGallery, focusImageId, server, onRefresh }: S
   const [activeTab, setActiveTab] = useState(openGallery ? (focusImageId ? 'gallery-map' : 'gallery') : 'overview');
   const gallery = useServerGallery(managerApiUrl, server?.id);
   const [galleryFocus, setGalleryFocus] = useState<{ endpoint: string; image: GalleryImage }>();
+  const [traderFocus, setTraderFocus] = useState<{ x: number; z: number }>();
+  const [tradersDirty, setTradersDirty] = useState(false);
+  const traderAccess = useTraderAccess(managerApiUrl, server?.id,
+    isAuthenticated && user?.id && user.steamId ? JSON.stringify([user.id, localStorage.getItem(TOKEN_KEY)]) : undefined);
   const [bossesCapability, setBossesCapability] = useState<{ serverId: string; baseUrl: string; userId: string; available: boolean; nameGroups: boolean } | null>(null);
   const bossesAvailable = !!server?.id && !!managerApiUrl && bossesCapability?.serverId === server.id && bossesCapability.baseUrl === managerApiUrl && bossesCapability.userId === user?.id && bossesCapability.available;
   const [bossDraftServer, setBossDraftServer] = useState<string | null>(null);
@@ -805,6 +793,7 @@ export function ServerDetail({ openGallery, focusImageId, server, onRefresh }: S
   const eventState = useServerEvents(server?.id ?? '');
   const eventsAvailable = isAuthenticated && eventState.available;
   const availableTab = (activeTab === 'events' && !eventsAvailable)
+    || (activeTab === 'traders' && !traderAccess.supported)
     || (activeTab === 'bosses' && !bossesAvailable && !bossesDirty)
     || (activeTab === 'gallery' && !gallery.available) ? 'overview' : activeTab;
   const [blockedPending, setBlockedPending] = useState(false);
@@ -1015,9 +1004,11 @@ export function ServerDetail({ openGallery, focusImageId, server, onRefresh }: S
         ))}
       </div>
 
-      <Tabs value={selectedTab} onValueChange={(value) => {
+      <Tabs activationMode={tradersDirty ? 'manual' : 'automatic'} value={selectedTab} onValueChange={(value) => {
+        if (activeTab === 'traders' && tradersDirty && !window.confirm(t('traders.unsaved'))) return;
         if (activeTab !== 'bosses' || !bossesDirty || window.confirm(t('bossEditor.unsaved'))) {
           setGalleryFocus(undefined);
+          setTraderFocus(undefined);
           setActiveTab(value);
         }
       }}>
@@ -1082,6 +1073,11 @@ export function ServerDetail({ openGallery, focusImageId, server, onRefresh }: S
               <Sword className="h-4 w-4" />{t('bossesAndLoot')}
             </TabsTrigger>
           )}
+          {traderAccess.supported && (
+            <TabsTrigger value="traders" className="gap-2 data-[state=active]:bg-muted">
+              <Store className="h-4 w-4" />{t('traders.title')}
+            </TabsTrigger>
+          )}
           {canViewConfig && (
             <TabsTrigger value="config" className="gap-2 data-[state=active]:bg-muted">
               <Settings className="h-4 w-4" />
@@ -1090,6 +1086,16 @@ export function ServerDetail({ openGallery, focusImageId, server, onRefresh }: S
           )}
         </TabsList>
 
+        {/* Preserve an open draft during a transient connector outage without exposing a tab. */}
+        {activeTab === 'traders' && (traderAccess.supported || (tradersDirty && traderAccess.status === 'unavailable')) && (
+          <TabsContent forceMount hidden={!traderAccess.supported} value="traders" className="mt-4">
+            <TraderManagement key={traderAccess.scope} serverId={server.id} access={traderAccess}
+              onDirtyChange={setTradersDirty} onMap={mapMetadata ? position => {
+                setTraderFocus(position);
+                setActiveTab('admin-map');
+              } : undefined} />
+          </TabsContent>
+        )}
         {isAuthenticated && (bossesAvailable || (activeTab === 'bosses' && bossesDirty)) && managerApiUrl && (
           <TabsContent value="bosses" className="mt-4">
             <BossesTab key={server.id} baseUrl={managerApiUrl} serverId={server.id} available={bossesAvailable} nameGroupsAvailable={bossesCapability?.nameGroups === true} onDirtyChange={setBossesDirty} />
@@ -1184,6 +1190,7 @@ export function ServerDetail({ openGallery, focusImageId, server, onRefresh }: S
               galleryEndpoint={gallery.mapLayerAvailable ? gallery.endpoint : undefined}
               focusImageId={activeTab === 'gallery-map' ? focusImageId : undefined}
               galleryFocus={galleryFocus?.endpoint === gallery.endpoint ? galleryFocus?.image : undefined}
+              traderFocus={traderAccess.status === 'enabled' ? traderFocus : undefined}
               apiBaseUrl={managerApiUrl!}
               serverId={mapServerId}
               metadata={adminMapping.map.metadata}

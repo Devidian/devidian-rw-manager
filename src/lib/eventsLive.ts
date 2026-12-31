@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { bindTraderSocket, dispatchTraderMessage } from './traderLive';
 
 export interface LiveEvent {
   playerId: number | null;
@@ -48,6 +49,7 @@ export function configureEventsSession(managerUrl?: string | null, identity?: st
   if (session === next) return;
   session = next;
   socket = undefined;
+  bindTraderSocket();
   update(initialState);
 }
 
@@ -55,8 +57,10 @@ export function bindEventsSocket(next: WebSocket | undefined) {
   socket = next;
   if (next && session && next.readyState === WebSocket.OPEN) {
     next.send(JSON.stringify({ type: 'events.watch', schemaVersion: 1 }));
+    bindTraderSocket(next);
     update({ ...state, connection: 'connected' });
   } else if (!next && state.connection !== 'disconnected') {
+    bindTraderSocket();
     update({ ...state, connection: 'disconnected' });
   }
 }
@@ -69,6 +73,10 @@ export function dispatchEventsMessage(value: unknown) {
   if (!session || !value || typeof value !== 'object') return;
   const message = value as Record<string, unknown>;
   if (message.schemaVersion !== 1) return;
+  if (typeof message.type === 'string' && message.type.startsWith('traders.')) {
+    dispatchTraderMessage(message);
+    return;
+  }
   if (message.type === 'events.capabilities') {
     if (!Array.isArray(message.servers) || !message.servers.every((item: unknown) => {
       if (!item || typeof item !== 'object') return false;

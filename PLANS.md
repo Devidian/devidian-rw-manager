@@ -1,5 +1,12 @@
 # PLANS.md
 
+- [x] Use the contact approval endpoint in both server views and hide trader management until Shop confirms support.
+
+- [x] Keep discarded navigation on the current draft, use hybrid offer defaults, synchronize multi-slot clothing and compare ingredient prices across offer files.
+
+- [x] Group the [visual offer editor](docs/active/trader-management.md) and display Shop pricing, current stock and Wallet currency choices.
+- [ ] Compare the live preview with an in-game trader before and after a stock change.
+
 - [x] Review mobile layouts and record the [prioritized audit](docs/active/mobile-audit.md).
 - [x] Add guest cross-server gallery cards, map focus and server gallery links.
 - [ ] Verify paired multi-server rotation and revocation against live services.

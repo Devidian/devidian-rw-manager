@@ -12,6 +12,20 @@ export class ServerApprovalError extends Error {
   }
 }
 
+const approvalErrorKeys: Record<string, string> = {
+  VERIFIED_STEAM_REQUIRED: 'serverApprovalLoginRequired',
+  MASTER_SERVER_NO_LONGER_LISTED: 'serverApprovalNoLongerListed',
+  SERVER_ALREADY_APPROVED: 'serverApprovalAlreadyApproved',
+  SERVER_CONTACT_MISMATCH: 'serverApprovalContactMismatch',
+  SERVER_INFO_UNAVAILABLE: 'serverApprovalInfoUnavailable',
+  SERVER_SUPPRESSED: 'serverApprovalSuppressed',
+};
+
+export function serverApprovalErrorKey(error: unknown) {
+  return error instanceof ServerApprovalError && Object.prototype.hasOwnProperty.call(approvalErrorKeys, error.code)
+    ? approvalErrorKeys[error.code] : 'serverApprovalFailed';
+}
+
 export interface StorageAdapter {
   getServers(): Promise<ServerConfig[]>;
   getMasterOnlyServers?(): Promise<ServerConfig[]>;

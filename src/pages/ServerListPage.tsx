@@ -18,6 +18,7 @@ import {
 import { RichText } from '@/components/RichText';
 import { ServerWithStatus } from '@/types/server';
 import { cn } from '@/lib/utils';
+import { serverApprovalErrorKey } from '@/lib/storage';
 import { serverConnectUrl } from '@/lib/serverConnect';
 import { getServerDisplayName, getServerSecondaryName, getServerPlayerCount, getServerPlayerCountDisplay } from '@/lib/serverDisplay';
 
@@ -183,7 +184,7 @@ export default function ServerListPage() {
   const [deletionPendingId, setDeletionPendingId] = useState<string | null>(null);
   const {
     serverList,
-    addServer,
+    approveServer: approveMasterServer,
     removeServer,
     refreshServerList,
     refreshOne,
@@ -242,10 +243,9 @@ export default function ServerListPage() {
     setApprovalError(null);
     setApprovalPendingId(server.id);
     try {
-      await addServer({ label: getServerDisplayName(server), queryUrl: server.queryUrl, public: true });
-      refreshServerList();
+      await approveMasterServer(server.id);
     } catch (error) {
-      setApprovalError(error instanceof Error ? error.message : t('serverApprovalFailed'));
+      setApprovalError(t(serverApprovalErrorKey(error)));
     } finally {
       setApprovalPendingId(null);
     }

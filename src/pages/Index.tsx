@@ -5,17 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Server, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { getServerDisplayName } from '@/lib/serverDisplay';
-import { ServerApprovalError } from '@/lib/storage';
+import { serverApprovalErrorKey } from '@/lib/storage';
 import { RichText } from '@/components/RichText';
-
-const approvalErrorKeys: Record<string, string> = {
-  VERIFIED_STEAM_REQUIRED: 'serverApprovalLoginRequired',
-  MASTER_SERVER_NO_LONGER_LISTED: 'serverApprovalNoLongerListed',
-  SERVER_ALREADY_APPROVED: 'serverApprovalAlreadyApproved',
-  SERVER_CONTACT_MISMATCH: 'serverApprovalContactMismatch',
-  SERVER_INFO_UNAVAILABLE: 'serverApprovalInfoUnavailable',
-  SERVER_SUPPRESSED: 'serverApprovalSuppressed',
-};
 
 export default function Index() {
   const { t } = useTranslation();
@@ -36,9 +27,7 @@ export default function Index() {
     try {
       await approveServer(id);
     } catch (error) {
-      const key = error instanceof ServerApprovalError && Object.prototype.hasOwnProperty.call(approvalErrorKeys, error.code)
-        ? approvalErrorKeys[error.code] : 'serverApprovalFailed';
-      setApprovalError(key);
+      setApprovalError(serverApprovalErrorKey(error));
     } finally {
       setApproving(null);
     }
