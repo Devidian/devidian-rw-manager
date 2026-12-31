@@ -3,11 +3,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
 import i18n from '@/i18n';
 import { TraderManagement } from '@/components/traders/TraderManagement';
+import { AuthProvider, useAuth } from '@/context/AuthContext';
+import type { AuthUser } from '@/types/server';
 import { useTraderAccess } from '@/hooks/useTraderAccess';
 import { bindTraderSocket, dispatchTraderMessage, watchTraders } from '@/lib/traderLive';
 import { gameData, traderRequest } from '@/lib/traders';
 
 const url = 'https://manager.example/api/storage/server/a/traders';
+const preferenceUrl = 'https://manager.example/api/auth/self/offer-files';
+vi.mock('@/context/StorageModeContext', () => ({
+  useStorageMode: () => ({ mode: 'fixed', fixedBackendUrl: 'https://manager.example' }),
+}));
 const trader = {
   id: '42', name: 'Merchant', file: 'market.json', balance: 12, currency: 'OZ', nextCycleAt: 0,
   x: 1, y: 2, z: 3, offerCount: 1, revision: 'a', clothing: [], faction: false,
@@ -20,6 +26,8 @@ const file = {
 const item = { id: 'axe', name: 'Axe', type: 'tool', category: '', variants: [0], stackSize: 1 };
 let calls: Record<string, unknown>[];
 let listing: typeof file;
+let profile: AuthUser;
+let systemFile: typeof file | undefined;
 let details: typeof trader;
 let mutation: unknown;
 
@@ -27,10 +35,17 @@ beforeEach(async () => {
   await i18n.changeLanguage('en');
   calls = [];
   listing = file;
+  profile = { id: 'user', role: 'user' };
+  systemFile = undefined;
   details = trader;
   mutation = { error: 'revisionConflict' };
   localStorage.setItem('rwm_auth_token', 'abc');
-  vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) => {
+  vi.stubGlobal('fetch', vi.fn(async (requestUrl: string, init: RequestInit) => {
+    if (requestUrl.endsWith('/api/auth/validate')) return Response.json({ user: profile });
+    if (requestUrl === preferenceUrl) {
+      profile = { ...profile, ...JSON.parse(String(init.body)) };
+      return Response.json({ user: profile });
+    }
     if (!init.body) return Response.json({ status: 'enabled' });
     const data = JSON.parse(String(init.body));
     calls.push(data);
@@ -42,7 +57,7 @@ beforeEach(async () => {
           playerBuyPrice: 86, playerSellPrice: 42 }],
       });
       case 'getTraderDetails': return Response.json({ trader: details });
-      case 'getOfferFileList': return Response.json({ files: [listing] });
+      case 'getOfferFileList': return Response.json({ files: systemFile ? [listing, systemFile] : [listing] });
       case 'getOfferFileContent': return Response.json(listing);
       case 'getAllRecipes': return Response.json({ entries: [
         { id: '12', result: 'axe', amount: 1, texture: 0, ingredients: [{ id: 'wood', name: 'Wood', count: 2, texture: 1 }], stations: [] },
@@ -72,9 +87,14 @@ afterEach(() => {
   localStorage.removeItem('rwm.traders.includeSystem.' + url);
 });
 
-function Management() {
-  const access = useTraderAccess('https://manager.example', 'a', 'user');
-  return access.status ? <TraderManagement access={access} serverId="a" onDirtyChange={vi.fn()} /> : null;
+function Management({ serverId = 'a' }: { serverId?: string }) {
+  return <AuthProvider backendServices={['auth']}><ServerManagement serverId={serverId} /></AuthProvider>;
+}
+
+function ServerManagement({ serverId }: { serverId: string }) {
+  const { user } = useAuth();
+  const access = useTraderAccess('https://manager.example', serverId, user?.id);
+  return access.status ? <TraderManagement access={access} serverId={serverId} onDirtyChange={vi.fn()} /> : null;
 }
 
 function notify(change: Record<string, unknown>) {
@@ -265,8 +285,74 @@ describe('trader administration', () => {
     expect(JSON.parse(editor.value)[0]).toMatchObject({ ...legacy, currency: 'GOLD', stock: 0 });
   });
 
+  it('filters by Shop metadata and restores the account preference across servers and sessions', async () => {
+    systemFile = { ...file, editable: false, file: 'protected.json' };
+    const view = render(<Management />);
+    await tab('Offer files');
+    await screen.findByText('market.json');
+    const toggle = screen.getByLabelText('Show system files');
+    expect(toggle).not.toBeChecked();
+    expect(screen.queryByText('protected.json')).toBeNull();
+    fireEvent.click(toggle);
+    expect(screen.getByText('protected.json')).toBeVisible();
+    expect(fetch).toHaveBeenCalledWith(preferenceUrl, expect.objectContaining({
+      method: 'PATCH', headers: expect.objectContaining({ Authorization: 'Bearer abc' }),
+      body: JSON.stringify({ showSystemOfferFiles: true }),
+    }));
+    await waitFor(() => expect(toggle).toBeEnabled());
+    view.rerender(<Management serverId="b" />);
+    await tab('Offer files');
+    await screen.findByText('protected.json');
+    view.unmount();
+    const enabledProfile = profile;
+    profile = { id: 'other', role: 'admin' };
+    const otherAccount = render(<Management />);
+    await tab('Offer files');
+    await screen.findByText('market.json');
+    expect(screen.queryByText('protected.json')).toBeNull();
+    otherAccount.unmount();
+    profile = enabledProfile;
+    const nextSession = render(<Management />);
+    await tab('Offer files');
+    await screen.findByText('protected.json');
+    fireEvent.click(screen.getByLabelText('Show system files'));
+    expect(screen.queryByText('protected.json')).toBeNull();
+    expect(screen.getByText('market.json')).toBeVisible();
+    await waitFor(() => expect(screen.getByLabelText('Show system files')).toBeEnabled());
+    expect(profile.showSystemOfferFiles).toBe(false);
+  });
+
+  it('filters assignment choices and retains the current assignment', async () => {
+    systemFile = { ...file, editable: false, file: 'protected.json' };
+    const view = render(<Management />);
+    await click('Details');
+    const choices = await screen.findByRole('combobox', { name: 'Offer file' });
+    await waitFor(() => expect(choices).toBeEnabled());
+    expect(choices).toHaveValue('market.json');
+    expect(within(choices).queryByText('protected.json')).toBeNull();
+    view.unmount();
+    profile.showSystemOfferFiles = true;
+    render(<Management />);
+    await click('Details');
+    await screen.findByRole('option', { name: 'protected.json' });
+  });
+
+  it('restores the last confirmed visibility when saving fails', async () => {
+    systemFile = { ...file, editable: false, file: 'protected.json' };
+    render(<Management />);
+    await tab('Offer files');
+    await screen.findByText('market.json');
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({}, { status: 500 }));
+    fireEvent.click(screen.getByLabelText('Show system files'));
+    expect(screen.getByText('protected.json')).toBeVisible();
+    await screen.findByText('Could not save this preference.');
+    expect(screen.getByLabelText('Show system files')).not.toBeChecked();
+    expect(screen.queryByText('protected.json')).toBeNull();
+  });
+
   it('prevents saves for invalid JSON and keeps defaults read-only', async () => {
     listing = { ...file, editable: false };
+    profile.showSystemOfferFiles = true;
     render(<Management />);
     await tab('Offer files');
     await click('View');

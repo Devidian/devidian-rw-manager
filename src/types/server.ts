@@ -47,6 +47,7 @@ export interface ServerConfig {
 
 export interface AuthUser {
   id: string;
+  showSystemOfferFiles?: boolean;
   username?: string;
   email?: string;
   steamId?: string;

@@ -57,6 +57,18 @@ export async function updateSelf(
   });
 }
 
+export async function updateOfferFileVisibility(
+  baseUrl: string,
+  token: string,
+  showSystemOfferFiles: boolean,
+): Promise<{ user: AuthUser }> {
+  return authFetch(`${baseUrl}/api/auth/self/offer-files`, {
+    method: 'PATCH',
+    headers: authHeaders(token),
+    body: JSON.stringify({ showSystemOfferFiles }),
+  });
+}
+
 export async function updateIntercomChannels(
   baseUrl: string,
   token: string,

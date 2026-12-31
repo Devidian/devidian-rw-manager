@@ -44,6 +44,8 @@
     "recipePrices": "Rezepte und Zutatenpreise",
     "noRecipe": "Kein passendes Rezept für diese Variante.",
     "includeSystem": "Systemdateien einbeziehen",
+    "showSystemFiles": "Systemdateien anzeigen",
+    "visibilityError": "Die Einstellung konnte nicht gespeichert werden.",
     "priceScope": "Nur andere Angebotsdateien dieses Servers. Angezeigt wird der Basispreis pro Stück.",
     "noPrice": "Kein Basispreis gefunden",
     "notConsumed": "Wird nicht verbraucht",

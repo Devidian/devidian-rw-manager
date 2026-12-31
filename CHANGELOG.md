@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* hide system offer files by default and save their visibility in the signed-in Manager profile across servers
+
 * add a bilingual three-path server participation page, dashboard approval for verified contact owners, and the local DBID column in database players
 
 * show the complete public server list, including offline servers, with guest server details and a name-only online list

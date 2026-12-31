@@ -20,6 +20,9 @@ interface AuthContextValue {
   handleSteamCallback: (search: string) => Promise<void>;
   updateProfile: (data: { name: string }) => Promise<void>;
   updateIntercomChannels: (channels: string[]) => Promise<void>;
+  showSystemOfferFiles: boolean;
+  savingOfferFileVisibility: boolean;
+  updateOfferFileVisibility: (visible: boolean) => Promise<void>;
   deleteAccount: () => Promise<void>;
   generateApiToken: () => Promise<string>;
   applyUserUpdate: (user: AuthUser) => void;
@@ -42,6 +45,7 @@ export function AuthProvider({
 }) {
   const { mode, backendUrl, fixedBackendUrl } = useStorageMode();
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [pendingVisibility, setPendingVisibility] = useState<{ userId: string; visible: boolean }>();
   const [isLoading, setIsLoading] = useState(true);
   const [sessionExpired, setSessionExpired] = useState(false);
 
@@ -137,6 +141,22 @@ export function AuthProvider({
     setUser(res.user);
   }, [baseUrl]);
 
+  const updateOfferFileVisibility = useCallback(async (visible: boolean) => {
+    const token = getToken();
+    if (!token || !user) throw new Error('missing auth session');
+    const pending = { userId: user.id, visible };
+    setPendingVisibility(pending);
+    try {
+      const { user: saved } = await authApi.updateOfferFileVisibility(baseUrl, token, visible);
+      if (saved.id !== user.id || saved.showSystemOfferFiles !== visible) {
+        throw new Error('unexpected offer file preference');
+      }
+      setUser(current => current?.id === saved.id ? { ...current, showSystemOfferFiles: visible } : current);
+    } finally {
+      setPendingVisibility(current => current === pending ? undefined : current);
+    }
+  }, [baseUrl, user]);
+
   const deleteAccount = useCallback(async () => {
     const token = getToken();
     if (!token) return;
@@ -156,6 +176,7 @@ export function AuthProvider({
     setUser(nextUser);
   }, []);
 
+  const visibility = pendingVisibility?.userId === user?.id ? pendingVisibility : undefined;
   return (
     <AuthContext.Provider value={{
       user,
@@ -172,6 +193,9 @@ export function AuthProvider({
       handleSteamCallback,
       updateProfile,
       updateIntercomChannels,
+      showSystemOfferFiles: visibility?.visible ?? (user?.showSystemOfferFiles === true),
+      savingOfferFileVisibility: !!visibility,
+      updateOfferFileVisibility,
       deleteAccount,
       generateApiToken,
       applyUserUpdate,

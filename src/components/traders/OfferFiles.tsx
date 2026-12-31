@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useAuth } from '@/context/AuthContext';
 import type { Document, OfferFile } from '@/lib/traders';
 import { useRead, useTraderSession } from './session';
 import { ReadState } from './GameData';
@@ -15,7 +16,10 @@ type Selection = { mode: 'create' } | { mode: 'duplicate' | 'open'; file: string
 export function OfferFiles() {
   const { t } = useTranslation();
   const { dirty } = useTraderSession();
+  const { user, showSystemOfferFiles, savingOfferFileVisibility, updateOfferFileVisibility } = useAuth();
   const listing = useRead('getOfferFileList');
+  const files = listing.data?.files.filter(row => showSystemOfferFiles || row.editable === true);
+  const [visibilityError, setVisibilityError] = useState<string>();
   const [selection, select] = useState<Selection>();
   const [importError, setImportError] = useState(false);
   const [reading, setReading] = useState(false);
@@ -53,6 +57,14 @@ export function OfferFiles() {
   </div>;
   return <div className="space-y-4">
     <div className="flex flex-wrap gap-2 items-center">
+      <label className="flex items-center gap-2">
+        <input type="checkbox" checked={showSystemOfferFiles} disabled={!user || savingOfferFileVisibility}
+          onChange={event => {
+            setVisibilityError(undefined);
+            void updateOfferFileVisibility(event.target.checked).catch(() => setVisibilityError(user?.id));
+          }} />
+        {t('traders.showSystemFiles')}
+      </label>
       <Button disabled={reading} onClick={() => select({ mode: 'create' })}>{t('traders.create')}</Button>
       <label className="flex items-center flex-wrap gap-2">
         {t('traders.import')}
@@ -63,10 +75,11 @@ export function OfferFiles() {
           }} />
       </label>
     </div>
+    {user && visibilityError === user.id && <p role="alert" className="text-destructive">{t('traders.visibilityError')}</p>}
     {importError && <p role="alert" className="text-destructive">{t('traders.importError')}</p>}
     <ReadState query={listing} />
-    {listing.data && !listing.data.files.length && <p>{t('traders.empty')}</p>}
-    {listing.data?.files.map(row => <article key={row.file} className="rounded-md border p-4 space-y-3 break-words">
+    {files?.length === 0 && <p>{t('traders.empty')}</p>}
+    {files?.map(row => <article key={row.file} className="rounded-md border p-4 space-y-3 break-words">
       <h3 className="font-semibold">{row.file}</h3>
       <p className="text-sm">{t(row.editable ? 'traders.custom' : 'traders.readOnly')} · {t('traders.offers')} {row.offerCount}</p>
       <p className="text-sm">{t('traders.assigned')} {assigned(row)}</p>

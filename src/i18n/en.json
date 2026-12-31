@@ -45,6 +45,8 @@
     "recipePrices": "Recipes and ingredient prices",
     "noRecipe": "No matching recipe for this variant.",
     "includeSystem": "Include system files",
+    "showSystemFiles": "Show system files",
+    "visibilityError": "Could not save this preference.",
     "priceScope": "Only other offer files on this server. Prices are base prices per unit.",
     "noPrice": "No base price found",
     "notConsumed": "Not consumed",

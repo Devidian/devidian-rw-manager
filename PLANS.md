@@ -1,5 +1,7 @@
 # PLANS.md
 
+- [x] Apply the account preference for system offer visibility in [trader management](docs/active/trader-management.md).
+
 - [x] Use the contact approval endpoint in both server views and hide trader management until Shop confirms support.
 
 - [x] Keep discarded navigation on the current draft, use hybrid offer defaults, synchronize multi-slot clothing and compare ingredient prices across offer files.

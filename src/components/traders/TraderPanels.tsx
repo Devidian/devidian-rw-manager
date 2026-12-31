@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useAuth } from '@/context/AuthContext';
 import type { Details, Garment, Stock } from '@/lib/traders';
 import { useRead, useTraderSession, useItems } from './session';
 import { ItemLabel, ItemPicker, ReadState, selectClass } from './GameData';
@@ -23,6 +24,7 @@ function Save({ editor, submit, disabled = false }: { editor: Editor; submit: ()
 
 export function GeneralPanel({ trader, editor, onMap }: Props & { onMap?: (position: { x: number; z: number }) => void }) {
   const { t } = useTranslation();
+  const { showSystemOfferFiles } = useAuth();
   const { request } = useTraderSession();
   const [name, setName] = useState<string>();
   const [file, setFile] = useState<string>();
@@ -57,7 +59,8 @@ export function GeneralPanel({ trader, editor, onMap }: Props & { onMap?: (posit
         <select className={selectClass} value={file ?? trader.file} disabled={name !== undefined || !files.data}
           onChange={event => { editor.begin(); setFile(event.target.value); }}>
           <option value={trader.file}>{trader.file}</option>
-          {files.data?.files.filter(row => row.file !== trader.file && !row.file.toLowerCase().startsWith('faction.'))
+          {files.data?.files.filter(row => (showSystemOfferFiles || row.editable === true) &&
+            row.file !== trader.file && !row.file.toLowerCase().startsWith('faction.'))
             .map(row => <option key={row.file}>{row.file}</option>)}
         </select>
       </label>

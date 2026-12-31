@@ -4,7 +4,7 @@ The public “Join as a server” page explains the three independent participat
 
 The bilingual privacy policy in `src/content/legal.ts` describes consent-filtered player exports, transient master-list entries, stored-server conditions and verified operator removal. Review the text against the deployed data flows before publication.
 
-The [trader editor](docs/active/trader-management.md) uses Shop's read-only preview to show current stock and draft prices per trader. The offer currency selector uses the server's Wallet currencies. Recipe price comparisons default to other server files. The browser remembers the system-file option per server.
+The [trader editor](docs/active/trader-management.md) uses Shop's read-only preview to show current stock and draft prices per trader. The offer currency selector uses the server's Wallet currencies. The offer file list hides system files by default. Show system files is saved in the authenticated Manager profile across servers and devices. Recipe price comparisons have a separate option remembered by the browser per server.
 
 ## Project info
 
