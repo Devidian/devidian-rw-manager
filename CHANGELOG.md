@@ -37,6 +37,13 @@
 * use periodic REST player refresh only while live updates are unavailable
 * resume `/live` polling only while the server-status WebSocket is unavailable
 
+## [1.20.0](https://github.com/Devidian/devidian-rw-manager/compare/rw-manager-v1.19.0...rw-manager-v1.20.0) (2026-12-31)
+
+
+### Added
+
+* add server-aware trader editor and fix polling and server approval ([c78fc9d](https://github.com/Devidian/devidian-rw-manager/commit/c78fc9d308a7a51b6f4ba850d7cc6e77e3cf756c))
+
 ## [1.19.0](https://github.com/Devidian/devidian-rw-manager/compare/rw-manager-v1.18.0...rw-manager-v1.19.0) (2026-12-27)
 
 
